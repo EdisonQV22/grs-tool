@@ -1,10 +1,10 @@
 'use client';
-
 import React, { useState, useEffect, useMemo } from 'react';
 import { InputText } from 'primereact/inputtext';
 import { Button } from 'primereact/button';
 import { InputTextarea } from 'primereact/inputtextarea';
 import { Dropdown } from 'primereact/dropdown';
+import { Calendar } from 'primereact/calendar';
 
 interface DropdownItem {
     name: string;
@@ -12,8 +12,9 @@ interface DropdownItem {
 }
 
 const CreateNewProject = () => {
-    const [dropdownItem, setDropdownItem] = useState<DropdownItem | null>(null);
-    const dropdownItems: DropdownItem[] = useMemo(
+    const [date, setDate] = useState<null | { name: string; code: string }>(null);
+    const [dropdownItem, setDropdownItem] = useState<null | { name: string; code: string }>(null);
+    const dropdownItems = useMemo(
         () => [
             { name: 'Option 1', code: 'Option 1' },
             { name: 'Option 2', code: 'Option 2' },
@@ -37,7 +38,7 @@ const CreateNewProject = () => {
                             <label htmlFor="nameProject" 
                             style={{
                                 fontWeight: 'bold',
-                                fontSize: '15px',
+                                fontSize: '16px',
                             }}
                             >Nombre:</label>
                             <InputText id="nameProject" type="text" />
@@ -57,6 +58,14 @@ const CreateNewProject = () => {
                                 fontSize: '15px',
                             }}>Objetivo(s) específico(s):</label>
                             <InputTextarea id="city" rows={4} />
+                        </div>
+                        <div className="field col-4 ">
+                            <label htmlFor="city"
+                            style={{
+                                fontWeight: 'bold',
+                                fontSize: '15px',
+                            }}>Fecha inicio:</label>
+                            <Calendar id="buttondisplay" value={date} onChange={(e) => setDate(e.value)} showIcon />
                         </div>
                                 <Button label="Crear proyecto" 
                                 style={{

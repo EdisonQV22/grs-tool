@@ -32,7 +32,7 @@ const RegisterPage = () => {
                 padding: '20px 0px 20px 0px',
                 backgroundColor: '#ffffff',
             }}>
-                <img src={`/layout/images/logo-${layoutConfig.colorScheme === 'light' ? 'dark' : 'white'}.svg`} alt="GRS logo" className="mb-2 w-4rem flex-shrink-0" />
+                <img src={`/layout/images/logo-${layoutConfig.colorScheme === 'light' ? 'dark' : 'white'}.svg`} alt="GRS logo" className="mb-2 w-3rem flex-shrink-0" />
                 <div
                     style={{
                         borderRadius: '56px',
@@ -134,22 +134,14 @@ const RegisterPage = () => {
                                 marginBottom:'20px !important',
                             }}>
                                 
-                                <a className="font-medium no-underline ml-2 text-right cursor-pointer" 
-                                style={{ 
-                                    
-                                    fontSize: '13px !important',
-                                    fontWeight: '500 !important',
-                                    fontFamily: '"Poppins", sans-serif',
-                                     }}>
-                                        <Link href="/"
-                                        style={{
-                                            color: '#424242',
-                                            textDecoration: 'underline black',
-                                            fontSize: '13px'
-                                        }}>
-                                    Ya tiene una cuenta, Inicie sesión
-                                    </Link>
-                                </a>
+                                <Link href="/">
+                                <div className="font-medium no-underline ml-2 text-right cursor-pointer" 
+                                    style={{ 
+                                        color: '#424242',
+                                        fontSize: '13px' }}>
+                                        Ya tiene una cuenta, Inicie sesión
+                                    </div>
+                                </Link>
                             </div>
                             <Button label="Registrarse" className="button-register" onClick={() => router.push('/')}
                             style={{
