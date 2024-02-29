@@ -1,0 +1,38 @@
+const express = require('express');
+const morgan = require('morgan');
+const errors = require('http-errors');
+const path = require('path');
+const cookieParser = require('cookie-parser');
+const cors = require('cors');
+
+require('dotenv').config();
+
+const app = express();
+const mongoose = require('./database');
+
+app.use(morgan('dev'));
+app.use(express.json());
+app.use(express.urlencoded({ extended: false }));
+app.use(cookieParser());
+app.use(cors());
+
+// Routes
+let route = process.env.NODE_ENV === 'development' || process.env.NODE_ENV === 'test' ? '' : '/grs';
+
+app.use(route + '/api/v1/projects', require('./routes/project.routes'));
+app.use(route + '/api/v1/requirements', require('./routes/requirement.routes'));
+app.use(route + '/api/v1/users', require('./routes/user.routes'));
+app.use(route + '/api/v1/auth', require('./routes/auth.routes'));
+app.use(route + '/api/v1/roles', require('./routes/role.routes'));
+
+app.use((req, res, next) => {
+    next(errors.NotFound());
+});
+app.use((err, req, res, next) => {
+    res.locals.message = err.message;
+    res.locals.error = req.app.get('env') === 'development' ? err : {};
+    res.status(err.status || 500);
+    res.json({ error: err.message });
+});
+
+module.exports = app;

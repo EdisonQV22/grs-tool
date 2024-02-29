@@ -2,17 +2,20 @@
   "name": "backend",
   "version": "1.0.0",
   "description": "Aplicación para la gestión de requisitos de software",
-  "main": "app.js",
+  "main": "bin/www",
   "scripts": {
-    "start": "node app.js",
+    "start": "node bin/www",
     "test": "echo \"Error: no test specified\" && exit 1"
   },
   "keywords": [],
   "author": "Edinson Roberto Quizhpe Vizcaíno",
   "license": "ISC",
   "dependencies": {
+    "bcrypt": "^5.1.1",
+    "cookie-parser": "^1.4.6",
     "express": "^4.18.2",
-    "moongose": "^1.0.0"
+    "moongose": "^1.0.0",
+    "morgan": "^1.10.0"
   },
   "devDependencies": {
     "nodemon": "^3.0.3"

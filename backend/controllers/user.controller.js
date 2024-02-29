@@ -1,0 +1,44 @@
+const User = require('../models/user.model');
+const userController = {};
+
+//Obtener todos los usuarios
+userController.getUsers = async (req, res) => {
+    try{
+    const users = await User.find();
+    res.json(users);
+    }catch(err){
+        console.error(err);
+        res.status(500).json({msg:'Error al obtener los usuarios'});
+    }
+};
+
+//Obtener un usuario
+userController.getUser = async (req, res) => {
+    try{
+        const user = await User.findById(req.params.id);
+        res.json(user);
+    }catch(err){
+        console.error(err);
+        res.status(500).json({msg:'Error al obtener el usuario'});
+    }
+};
+
+//Buscar usuario por email
+userController.searchUser = async (req, res) => {
+    try{
+        const searchTerm = req.params.searchTerm;
+        const users = await User.find({
+            $or:[
+                {email: { $regex: searchTerm, $options: 'i' }},
+                {firstName: { $regex: searchTerm, $options: 'i' }},
+                {lastName: { $regex: searchTerm, $options: 'i' }}
+            ]
+        })
+        res.json(users);
+    }catch(err){
+        console.error(err);
+        res.status(500).json({msg:'Error al obtener el usuario'});
+    }
+}
+
+module.exports = userController;
