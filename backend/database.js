@@ -1,12 +1,11 @@
-const moongose = require('mongoose');
+const mongoose= require('mongoose');
 const User = require('./models/user.model');
-const Project = require('./models/project.model');
 const Role = require('./models/role.model');
 const helper = require('./lib/helper');
 
 const connectDB = async (uri) => {
     try {
-        await moongose.connect(uri, {
+        await mongoose.connect(uri, {
             useNewUrlParser: true,
             // useCreateIndex: true,
             // useFindAndModify: false,
@@ -15,6 +14,7 @@ const connectDB = async (uri) => {
         console.log('Base de datos OK');
     } catch (err) {
         console.error("NO se ha podido conectar a la base de datos",err);
+        process.exit(1);
     }
 }
 
@@ -95,4 +95,4 @@ const initDB = async () => {
 
 initDB();
 
-module.exports = moongose;
+module.exports = mongoose;

@@ -3,7 +3,7 @@ const Session = require('../models/session.model');
 const helper = require('../lib/helper');
 const join = require('joi');
 const bcrypt = require('bcrypt');
-const jwt = require('jsonwebtoken');
+const jwToken =require ('../lib/jwt');
 const generator = require('generate-password');
 const passwordValidator = require('password-validator');
 const AuthController = {};
@@ -31,12 +31,12 @@ const generatePassword = () => {
 AuthController.signUp = async (req, res) => {
     try {
         const {firstName, lastName, email, password} = req.body;
+        console.log(firstName, lastName, email, password);
         //Validar contraseña
         if (!schema.validate(password)) {
             return res.status(400).json({msg: 'La contraseña no es válida'});
         }
         //Crear usuario
-        const hashedPassword = await helper.encryptPassword(password);
         const user = new User({
             firstName,
             lastName,
@@ -44,7 +44,16 @@ AuthController.signUp = async (req, res) => {
             password: await helper.encryptPassword(password)
         });
         await user.save();
-        res.json({msg: 'Usuario creado exitosamente'});
+        const token= jwToken.createToken(user._id);
+        res.cookie('token', token);
+        res.json({
+            id: user._id,
+            firstName: user.firstName,
+            lastName: user.lastName,
+            email: user.email,
+            createdAt: user.createdAt,
+            updatedAt: user.updatedAt
+        });
     } catch (error) {
         console.error(error);
         res.status(500).json({msg: 'Error al crear el usuario'});
@@ -55,43 +64,63 @@ AuthController.signUp = async (req, res) => {
 AuthController.login = async (req, res) => {
     try {
         const {email, password} = req.body;
-        const user = await User.findOne({email});
-        if (!user) {
+        const userFound = await User.findOne({email});
+        if (!userFound) {
             return res.status(400).json({msg: 'Usuario no encontrado'});
         }
-        const validPassword = await bcrypt.compare(password, user.password);
+        const validPassword = await bcrypt.compare(password, userFound.password);
         if (!validPassword) {
             return res.status(400).json({msg: 'Contraseña incorrecta'});
         }
-
-        //Crear token
-        const token = jwt.sign({
-            id: user._id,
-            admin: user.admin
-        }, process.env.TOKEN_SECRET);
-        //Crear sesión
-        const session = new Session({
-            userID: user._id,
-            token
+        const token = jwToken.createToken(userFound._id);
+        res.cookie('token', token);
+        res.json({
+            id: userFound._id,
+            firstName: userFound.firstName,
+            lastName: userFound.lastName,
+            email: userFound.email,
+            createdAt: userFound.createdAt,
+            updatedAt: userFound.updatedAt
         });
-        await session.save();
-
-        res.json({token});
     }catch(err){
         console.error(err);
         res.status(500).json({msg: 'Error al iniciar sesión'});
     }
+}
 
 //Cerrar sesión
 AuthController.logout = async (req, res) => {
-        try {
-            const token = req.header('auth-token');
-            const session = await Session.findOneAndDelete({token});
-        }catch(err){
-            console.error(err);
-            res.status(500).json({msg: 'Error al cerrar sesión'});
-        }
+    try {
+        // Operación asíncrona para eliminar la sesión del usuario de la base de datos
+        //OJO REVISAR DESDE LA SIGUIENTE HASTA await Session.deleteOne(userId._id );
+        //await Session.deleteOne({ userId: req.user._id });
+        const userId= req.body;
+        await Session.deleteOne(userId._id );
+
+        // Eliminar el token de autenticación (cookie en este caso)
+        res.clearCookie('token');
+        
+        res.status(200).json({ message: 'Logout exitoso' });
+    } catch (error) {
+        console.error(error);
+        res.status(500).json({ msg: 'Error al realizar logout' });
     }
-};
+}
+
+AuthController.profile = async (req, res) => {
+    const userFound = await User.findById(req.user.id);
+    if (!userFound) {
+        return res.status(400).json({msg: 'Usuario no encontrado'});
+    }
+
+    return res.json({
+        id: userFound._id,
+        firstName: userFound.firstName,
+        lastName: userFound.lastName,
+        email: userFound.email,
+        createdAt: userFound.createdAt,
+        updatedAt: userFound.updatedAt
+    });
+}
 
 module.exports = AuthController;

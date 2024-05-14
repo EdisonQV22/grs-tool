@@ -20,7 +20,7 @@ const AppMenu = () => {
             items: [
                 { label: 'Crear proyecto', icon: 'pi pi-fw pi-plus-circle', to: '/projects/newproject', badge: 'NEW' },
                 { label: 'Miembros de proyecto', icon: 'pi pi-fw pi-user-plus', to: '/projects/members', badge: 'NEW' },
-                { label: 'Mis proyectos', icon: 'pi pi-fw pi-list', url: 'https://primeflex.org/', target: '_blank' }
+                { label: 'Mis proyectos', icon: 'pi pi-fw pi-list', url: '/projects/', badge: 'NEW' }
             ]
         },
         {

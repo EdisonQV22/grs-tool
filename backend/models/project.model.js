@@ -5,7 +5,7 @@ var projectSchema = new moongose.Schema({
     objSpecific: {type:String},
     created: {type:Date},
     endDate: {type:Date},
-    projectID: String,
+    user : {type: moongose.Schema.Types.ObjectId, ref: 'User'}
 });
 
 projectSchema.methods.joiValidate = (obj)=>{
@@ -16,7 +16,7 @@ projectSchema.methods.joiValidate = (obj)=>{
         objSpecific: joi.string().allow(''),
         created: joi.date(),
         endDate: joi.date(),
-        projectID: joi.string()
+        user: joi.string().required()
     });
     return schema.validate(obj);
 }

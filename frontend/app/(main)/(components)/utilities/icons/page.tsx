@@ -1,37 +1,17 @@
 'use client';
 import React, { useEffect, useState } from 'react';
 import Link from 'next/link';
-import { IconService } from '../../../../demo/service/IconService';
 import { InputText } from 'primereact/inputtext';
-import type { Demo } from '../../../../types/types';
 
 const IconsDemo = () => {
-    const [icons, setIcons] = useState<Demo.Icon[]>([]);
-    const [filteredIcons, setFilteredIcons] = useState<Demo.Icon[]>([]);
+    
 
     useEffect(() => {
-        IconService.getIcons().then((data) => {
-            data.sort((icon1, icon2) => {
-                if (icon1.properties!.name < icon2.properties!.name) return -1;
-                else if (icon1.properties!.name < icon2.properties!.name) return 1;
-                else return 0;
-            });
-
-            setIcons(data);
-            setFilteredIcons(data);
-        });
+    
     }, []);
 
     const onFilter = (event: React.FormEvent<HTMLInputElement>) => {
-        if (!event.currentTarget.value) {
-            setFilteredIcons(icons);
-        } else {
-            setFilteredIcons(
-                icons.filter((it) => {
-                    return it.icon && it.icon.tags && it.icon.tags[0].includes(event.currentTarget.value);
-                })
-            );
-        }
+
     };
 
     return (
@@ -98,21 +78,6 @@ const IconsDemo = () => {
             </p>
             <div>
                 <InputText type="text" className="w-full p-3 mt-3 mb-5" onInput={onFilter} placeholder="Search an icon" />
-            </div>
-            <div className="grid icons-list text-center">
-                {filteredIcons &&
-                    filteredIcons.map((iconMeta) => {
-                        const { icon, properties } = iconMeta;
-
-                        return (
-                            icon?.tags?.indexOf('deprecate') === -1 && (
-                                <div className="col-6 sm:col-4 lg:col-3 xl:col-2 pb-5" key={properties?.name}>
-                                    <i className={'text-2xl mb-2 pi pi-' + properties?.name}></i>
-                                    <div>pi-{properties?.name}</div>
-                                </div>
-                            )
-                        );
-                    })}
             </div>
         </div>
     );

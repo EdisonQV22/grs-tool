@@ -1,6 +1,6 @@
-const mongoose = require('moongose');
+const mongoose = require('mongoose');
 
-var RequirementScheme = new Schema ({
+var RequirementSchema = new mongoose.Schema ({
     requirementName: {type:String, required:true},
     description: {type:String},
     priority: {type:String},
@@ -8,10 +8,10 @@ var RequirementScheme = new Schema ({
     projectID: {type:String},
     created: {type:Date},
     endDate: {type:Date},
-    requirementID: {type:String},
+    requirementID: {type:String}
 });
 
-RequirementScheme.methods.joiValidate = (obj)=>{
+RequirementSchema.methods.joiValidate = (obj)=>{
     const joi= require('joi');
     let schema=joi.object({
         requirementName: joi.string().required(),
@@ -25,4 +25,4 @@ RequirementScheme.methods.joiValidate = (obj)=>{
     });
     return schema.validate(obj);
 }
-module.exports = mongoose.model('Requirement', RequirementScheme);
+module.exports = mongoose.model('Requirement', RequirementSchema);

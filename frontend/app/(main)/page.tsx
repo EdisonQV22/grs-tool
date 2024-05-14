@@ -17,6 +17,10 @@ const LoginPage = () => {
     const router = useRouter();
     const containerClassName = classNames('surface-ground flex align-items-center justify-content-center min-h-screen min-w-screen overflow-hidden', { 'p-input-filled': layoutConfig.inputStyle === 'filled' });
 
+    //Funcion para capturar los datos del usuario
+    const handleChange = (e: any) => {
+        console.log(e.target.value, e.target.name);
+    }
     return (
         <div className={containerClassName}
             style={{
@@ -70,7 +74,8 @@ const LoginPage = () => {
                                     border: '1.75px solid #BDBDBD',
                                     borderRadius: '10px',
 
-                                }} />
+                                }}
+                                onChange={handleChange}/>
 
                             <label htmlFor="password1" className="block text-900 font-medium text-xl mb-2"
                                 style={{
@@ -87,7 +92,8 @@ const LoginPage = () => {
                                     backgroundColor: '#EEEEEE',
                                     borderRadius: '10px !important',
 
-                                }}></Password>
+                                }}
+                                ></Password>
 
                             <div className="flex align-items-center justify-content-between mb-5 gap-5"
                                 style={{

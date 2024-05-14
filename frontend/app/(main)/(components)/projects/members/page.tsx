@@ -4,9 +4,26 @@ import { InputText } from 'primereact/inputtext';
 import { Button } from 'primereact/button';
 import { InputTextarea } from 'primereact/inputtextarea';
 import { Calendar } from 'primereact/calendar';
+import { Dropdown } from 'primereact/dropdown';
 
+interface DropdownItem {
+    name: string;
+    code: string;
+}
+    
 const CreateNewMember = () => {
     const [date, setDate] = useState<null | { name: string; code: string }>(null);
+    const [dropdownItem, setDropdownItem] = useState<DropdownItem | null>(null);
+    const dropdownItems: DropdownItem[] = useMemo(
+        () => [
+            { name: 'Analista', code: 'An' },
+            { name: 'Auditor', code: 'Au' }
+        ],
+        []
+    );
+    useEffect(() => {
+        setDropdownItem(dropdownItems[0]);
+    }, [dropdownItems]);
 
     return (
         <div className="grid">
@@ -21,34 +38,15 @@ const CreateNewMember = () => {
                                 fontWeight: 'bold',
                                 fontSize: '16px',
                             }}
-                            >Nombre:</label>
+                            >Correo/Usuario:</label>
                             <InputText id="nameMember" type="text" />
                         </div>
-                        <div className="field col-5">
-                            <label htmlFor="lastnameMember"
-                            style={{
-                                fontWeight: 'bold',
-                                fontSize: '15px',
-                            }}>Apellido:</label>
-                            <InputText id="lastnameMember" type="text" />
-                        </div>
-                        <div className="field col-12 ">
-                            <label htmlFor="city"
-                            style={{
-                                fontWeight: 'bold',
-                                fontSize: '15px',
-                            }}>Objetivo(s) específico(s):</label>
-                            <InputTextarea id="city" rows={4} />
-                        </div>
-                        <div className="field col-4 ">
-                            <label htmlFor="city"
-                            style={{
-                                fontWeight: 'bold',
-                                fontSize: '15px',
-                            }}>Fecha inicio:</label>
-                            <Calendar id="buttondisplay" value={date} onChange={(e) => setDate(e.value)} showIcon />
-                        </div>
-                                <Button label="Crear proyecto" 
+                        <div className="field">
+                        <label htmlFor="type">Tipo de colaborador</label>
+                        <Dropdown id="type" value={dropdownItem} onChange={(e) => setDropdownItem(e.value)} options={dropdownItems} optionLabel="name" placeholder="--"></Dropdown>
+                    </div>
+                        
+                                <Button label="Agregar" 
                                 style={{
                                     border: '0.75px solid #424242',
                                 borderRadius: '10px',
