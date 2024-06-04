@@ -5,6 +5,9 @@ import { classNames } from 'primereact/utils';
 import React, { forwardRef, useContext, useImperativeHandle, useRef } from 'react';
 import { AppTopbarRef } from '../types/types';
 import { LayoutContext } from './context/layoutcontext';
+import api from '../api';
+import { useRouter } from 'next/navigation';
+import Cookies from 'js-cookie';
 
 const AppTopbar = forwardRef<AppTopbarRef>((props, ref) => {
     const { layoutConfig, layoutState, onMenuToggle, showProfileSidebar } = useContext(LayoutContext);
@@ -17,7 +20,16 @@ const AppTopbar = forwardRef<AppTopbarRef>((props, ref) => {
         topbarmenu: topbarmenuRef.current,
         topbarmenubutton: topbarmenubuttonRef.current
     }));
-
+    const router = useRouter();
+    const handleLogout = async () => {
+        try {
+            await api.post('/auth/logout',);
+            Cookies.remove('token');
+            router.push('/');
+        } catch (error) {
+            console.error('Login error:', error);
+        }
+    };
     return (
         <div className="layout-topbar">
             <Link href="/" className="layout-topbar-logo">
@@ -48,7 +60,7 @@ const AppTopbar = forwardRef<AppTopbarRef>((props, ref) => {
                     <span>Perfil</span>
                 </button>
                 <Link href="/documentation">
-                    <button type="button" className="p-link layout-topbar-button"
+                    <button type="button" className="p-link layout-topbar-button" onClick={handleLogout}
                     style={{
                         color: 'white'
                     }}>

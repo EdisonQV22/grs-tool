@@ -13,7 +13,7 @@ const connectDB = async (uri) => {
         });
         console.log('Base de datos OK');
     } catch (err) {
-        console.error("NO se ha podido conectar a la base de datos",err);
+        console.error("No se ha podido conectar a la base de datos",err);
         process.exit(1);
     }
 }

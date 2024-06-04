@@ -80,7 +80,8 @@ AuthController.login = async (req, res) => {
             lastName: userFound.lastName,
             email: userFound.email,
             createdAt: userFound.createdAt,
-            updatedAt: userFound.updatedAt
+            updatedAt: userFound.updatedAt,
+            token
         });
     }catch(err){
         console.error(err);

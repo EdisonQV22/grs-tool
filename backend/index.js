@@ -9,12 +9,18 @@ require('dotenv').config();
 
 const app = express();
 const mongoose = require('./database');
-
+const allowedOrigin = process.env.FRONTEND_ORIGIN || 'http://localhost:3000';
 app.use(morgan('dev'));
 app.use(express.json());
 app.use(express.urlencoded({ extended: false }));
 app.use(cookieParser());
-app.use(cors());
+app.use(cors(
+    {
+        origin: allowedOrigin,
+        credentials: true
+    
+    }
+));
 
 // Routes
 let route = process.env.NODE_ENV === 'development' || process.env.NODE_ENV === 'test' ? '' : '/grs';

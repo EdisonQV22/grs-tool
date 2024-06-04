@@ -10,7 +10,6 @@ import { LayoutContext } from '../../../layout/context/layoutcontext';
 import Link from 'next/link';
 import { Demo } from '../../../types/types';
 import { ChartData, ChartOptions } from 'chart.js';
-
 const lineData: ChartData = {
     labels: ['January', 'February', 'March', 'April', 'May', 'June', 'July'],
     datasets: [

@@ -9,18 +9,74 @@ import { LayoutContext } from '../../layout/context/layoutcontext';
 import { InputText } from 'primereact/inputtext';
 import { classNames } from 'primereact/utils';
 import Link from 'next/link';
+import { Divider } from 'primereact/divider';
+import { locale, addLocale } from 'primereact/api';
+import api from '../../api';
+import Cookies from 'js-cookie';
+import path from 'path';
 
 const LoginPage = () => {
+    const [email, setEmail] = useState(''); // [valor, funcion para actualizar el valor 
     const [password, setPassword] = useState('');
+    const [errorMessage, setErrorMessage] = useState('');
     const { layoutConfig } = useContext(LayoutContext);
+    // const header = <div className="font-bold mb-3">Elija una contraseña</div>;
+    addLocale('es', {
+        firstDayOfWeek: 1,
+        dayNames: ['domingo', 'lunes', 'martes', 'miércoles', 'jueves', 'viernes', 'sábado'],
+        dayNamesShort: ['dom', 'lun', 'mar', 'mié', 'jue', 'vie', 'sáb'],
+        dayNamesMin: ['D', 'L', 'M', 'X', 'J', 'V', 'S'],
+        monthNames: ['enero', 'febrero', 'marzo', 'abril', 'mayo', 'junio', 'julio', 'agosto', 'septiembre', 'octubre', 'noviembre', 'diciembre'],
+        monthNamesShort: ['ene', 'feb', 'mar', 'abr', 'may', 'jun', 'jul', 'ago', 'sep', 'oct', 'nov', 'dic'],
+    });
+    locale('es');
+    const translateFeedback = (password:any) => {
+        if (password.length < 6) {
+            return "Muy débil";
+        } else if (password.length < 8) {
+            return "Débil";
+        } else if (password.match(/^(?=.*[a-z])(?=.*[A-Z])(?=.*\d).{8,}$/)) {
+            return "Fuerte";
+        } else {
+            return "Medio";
+        }
+    };
+    const footer = (
+        
+        <>
+            <Divider />
+            <p className="mt-2">Sugerencias</p>
+            <ul className="pl-4 ml-2 mt-0 line-height-3">
+                <li>Al menos una minúscula</li>
+                <li>Al menos una mayúscula</li>
+                <li>Al menos un número</li>
+                <li>Mínimo 8 caracteres</li>
+            </ul>
+        </>
+    );
 
     const router = useRouter();
     const containerClassName = classNames('surface-ground flex align-items-center justify-content-center min-h-screen min-w-screen overflow-hidden', { 'p-input-filled': layoutConfig.inputStyle === 'filled' });
 
     //Funcion para capturar los datos del usuario
-    const handleChange = (e: any) => {
-        console.log(e.target.value, e.target.name);
-    }
+    const handleSubmit = async (e: { preventDefault: () => void; }) => {
+        e.preventDefault();
+        try {
+            const response = await api.post('/auth/login', { email, password });
+            const token = response.data.token;
+            if (token) {
+                Cookies.set('token', token,{path: '/'});
+                router.push('/dashboard');
+            }else{
+                setErrorMessage('Error: token no recibido');
+                console.log('Token not found');
+            }
+            
+        } catch (error) {
+            setErrorMessage('Error: revise sus credenciales');
+            console.error('Login error:', error);
+        }
+    };
     return (
         <div className={containerClassName}
             style={{
@@ -57,7 +113,7 @@ const LoginPage = () => {
                                     color: '#6c757d !important',
                                 }}>Inicia sesión para continuar</span>
                         </div>
-
+                        <form onSubmit={handleSubmit}>
                         <div>
                             <label htmlFor="email1" className="block text-900 text-xl font-medium mb-2"
                                 style={{
@@ -67,7 +123,7 @@ const LoginPage = () => {
                                 }}>
                                 Correo electrónico
                             </label>
-                            <InputText id="email1" type="text" placeholder="Ingrese su correo electrónico" className="w-full md:w-25rem mb-5"
+                            <InputText value={email} type="text" placeholder="Ingrese su correo electrónico" className="w-full md:w-25rem mb-5"
                                 style={{
                                     padding: '0.8rem',
                                     marginBottom: '20px !important',
@@ -75,7 +131,7 @@ const LoginPage = () => {
                                     borderRadius: '10px',
 
                                 }}
-                                onChange={handleChange}/>
+                                onChange={(e) =>setEmail(e.target.value)}/>
 
                             <label htmlFor="password1" className="block text-900 font-medium text-xl mb-2"
                                 style={{
@@ -85,7 +141,13 @@ const LoginPage = () => {
                                 }}>
                                 Contraseña
                             </label>
-                            <Password inputId="password1" value={password} onChange={(e) => setPassword(e.target.value)} placeholder="Ingrese su contraseña" toggleMask className="w-full mb-5" inputClassName="w-full p-3 md:w-25rem"
+                            <Password inputId="password1" value={password} onChange={(e) => setPassword(e.target.value)} placeholder="Ingrese su contraseña"
+                            feedback={true}
+                            promptLabel="Ingrese su contraseña"
+                            weakLabel="Muy débil"
+                            mediumLabel="Débil"
+                            strongLabel="Fuerte"
+                            className="w-full mb-5" inputClassName="w-full p-3 md:w-25rem"
                                 style={{
                                     height: '2.7rem',
                                     marginBottom: '20px !important',
@@ -140,6 +202,7 @@ const LoginPage = () => {
                                     margin: 'auto' // Centrar respecto a su contenedor padre
                                 }}></Button>
                         </div>
+                        </form>
                     </div>
                 </div>
             </div>

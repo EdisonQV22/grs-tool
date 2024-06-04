@@ -17,6 +17,9 @@ userController.getUser = async (req, res) => {
     try{
         const user = await User.findById(req.params.id);
         res.json(user);
+        if(!user){
+            return res.status(404).json({msg:'Usuario no encontrado'});
+        }
     }catch(err){
         console.error(err);
         res.status(500).json({msg:'Error al obtener el usuario'});
