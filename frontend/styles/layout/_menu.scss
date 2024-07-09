@@ -1,12 +1,12 @@
 .layout-sidebar {
     position: fixed;
-    width: 275px;
-    height: calc(100vh - 9rem);
+    width: 175px;
+    height: calc(110vh - 9rem);
     z-index: 999;
     overflow-y: auto;
     user-select: none;
-    top: 7rem;
-    left: 2rem;
+    top: 5rem;
+    left: 0.25rem;
     transition: transform $transitionDuration, left $transitionDuration;
     background-color: var(--surface-overlay);
     border-radius: $borderRadius;
@@ -16,8 +16,8 @@
 }
 
 .layout-menu {
-    margin: 0;
-    padding: 0;
+    margin-left: -10px;
+    padding-left: 0px;
     list-style-type: none;
     user-select: none;
 
@@ -26,13 +26,14 @@
             font-size: .857rem;
             text-transform: uppercase;
             font-weight: 700;
-            color: var(--surface-900);
+            color: #000000;
             margin: .75rem 0;
         }
 
         > a {
             display: none;
         }
+        
     }
 
     li.active-menuitem {
@@ -45,6 +46,7 @@
         > ul {
             max-height: auto;
         }
+        
     }
 
     ul {

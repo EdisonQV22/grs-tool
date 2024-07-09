@@ -1,6 +1,5 @@
 import React, { ReactElement, Dispatch, SetStateAction, HTMLAttributeAnchorTarget, ReactNode } from 'react';
 import { NextPage } from 'next';
-import { Demo } from './demo';
 import { Toast } from 'primereact/toast';
 
 /* Breadcrumb Types */
@@ -67,7 +66,7 @@ export interface AppTopbarRef {
 
 /* AppMenu Types */
 type CommandProps = {
-    originalEvent: React.MouseEvent<HTMLAnchorElement, MouseEvent>;
+    originalEvent: React.MouseEvent<HTMLAnchorElement | HTMLDivElement, MouseEvent>;
     item: MenuModelItem;
 };
 

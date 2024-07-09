@@ -7,4 +7,5 @@ const UserController = require('../controllers/user.controller');
 //Rutas
 router.get('/all', ValidateAuth.authRequired, UserController.getUsers); //Obtener todos los usuarios
 router.get('/:id', ValidateAuth.authRequired, UserController.getUser); //Obtener un usuario por id
+router.get('/search/:searchTerm', ValidateAuth.authRequired, UserController.searchUser); //Buscar un usuario por email
 module.exports = router;

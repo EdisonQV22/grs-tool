@@ -32,17 +32,24 @@ const AppTopbar = forwardRef<AppTopbarRef>((props, ref) => {
     };
     return (
         <div className="layout-topbar">
-            <Link href="/" className="layout-topbar-logo">
-                <img src={`/layout/images/logo-${layoutConfig.colorScheme !== 'light' ? 'white' : 'white'}.svg`} width="47.22px" height={'35px'} alt="logo" />
+            <Link href="/" className="layout-topbar-logo" style={{
+                width: 'auto',
+                marginRight: '4rem',
+                marginLeft: '-1.75rem',
+            }}>
+                <img src={`/layout/images/logo2-grs-${layoutConfig.colorScheme !== 'light' ? 'white' : 'white'}.svg`} width="50px" height={'35px'} alt="logo" />
                 <span 
                 style={{
-                    color: 'white'
+                    color: 'white',
+                    fontSize: '1.25rem',
+                    width: '2.5rem',
                 }}>GRS Computación</span>
             </Link>
 
             <button ref={menubuttonRef} type="button" className="p-link layout-menu-button layout-topbar-button" onClick={onMenuToggle}
             style={{
-                color: 'white'
+                color: 'white',
+                padding:'0px 10px 0px 0px'
             }}>
                 <i className="pi pi-bars" />
             </button>

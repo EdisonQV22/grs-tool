@@ -1,6 +1,6 @@
 const moongose = require('mongoose');
 var projectSchema = new moongose.Schema({
-    projectName: {type:String,required:true},
+    name: {type:String,required:true},
     objGeneral: {type:String},
     objSpecific: {type:String},
     created: {type:Date},
@@ -11,7 +11,7 @@ var projectSchema = new moongose.Schema({
 projectSchema.methods.joiValidate = (obj)=>{
     const joi= require('joi');
     let schema=joi.object({
-        projectName: joi.string().required(),
+        name: joi.string().required(),
         objGeneral: joi.string().allow(''),
         objSpecific: joi.string().allow(''),
         created: joi.date(),

@@ -26,7 +26,7 @@ ProjectController.getProject = async (req, res) => {
 //Method to create a new project
 ProjectController.createProject = async (req, res) => {
     const project = new Project({
-        projectName: req.body.projectName,
+        name: req.body.projectName,
         objGeneral: req.body.objGeneral,
         objSpecific: req.body.objSpecific,
         created: req.body.created,
@@ -42,7 +42,7 @@ ProjectController.createProject = async (req, res) => {
 ProjectController.updateProject = async (req, res) => {
     const { id } = req.params;
     const project = {
-        projectName: req.body.projectName,
+        name: req.body.name,
         objGeneral: req.body.objGeneral,
         objSpecific: req.body.objSpecific,
         created: req.body.created,

@@ -1,23 +1,29 @@
-const moongose = require('mongoose');
-const Schema = moongose.Schema;
+'use strict'
+const mongoose = require('mongoose');
+const {Schema} = mongoose;
+const joi = require('joi');
 
-var roleSchema = new Schema({
-    roleName: {type:String,required:true},
+const roleSchema = new Schema({
+    name: {type:String,required:true},
+    active: {type:Boolean, required:true, default:true},
     permissions: [{ type: Number, required: true }],
+    slug: {type:String},
     project: {
-        type:moongose.Schema.Types.ObjectId,
+        type:mongoose.Schema.Types.ObjectId,
         ref:'Project'
     },
-});
+}, {timestamps: {createdAt: 'created_at', updatedAt: 'updated_at'}});
 
+//Validación
 roleSchema.methods.joiValidate = (obj)=>{
-    const joi= require('joi');
-    let schema=joi.object({
-        roleName: joi.string().required(),
+    const schema=joi.object({
+        name: joi.string().required(),
+        active: joi.boolean().default(true),
         permissions: joi.array(),
+        slug: joi.string(),
         project: joi.string()
     });
     return schema.validate(obj);
 }
 
-module.exports = moongose.model('Role', roleSchema);
+module.exports = mongoose.model('Role', roleSchema);

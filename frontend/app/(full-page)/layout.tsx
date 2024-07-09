@@ -7,7 +7,7 @@ interface SimpleLayoutProps {
 }
 
 export const metadata: Metadata = {
-    title: 'GRS Project',
+    title: 'GRS Computación',
     description: 'Herramienta para la gestión de requisitos de software'
 };
 

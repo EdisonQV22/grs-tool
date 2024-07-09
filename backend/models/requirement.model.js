@@ -1,7 +1,7 @@
 const mongoose = require('mongoose');
 
 var RequirementSchema = new mongoose.Schema ({
-    requirementName: {type:String, required:true},
+    Name: {type:String, required:true},
     description: {type:String},
     priority: {type:String},
     state: {type:String},
@@ -18,7 +18,7 @@ RequirementSchema.methods.joiValidate = (obj)=>{
         description: joi.string(),
         priority: joi.string(),
         state: joi.string(),
-        projectID: joi.string(),
+        project: {type: moongose.Schema.Types.ObjectId, ref: 'Project'},
         created: joi.date(),
         endDate: joi.date(),
         requirementID: joi.string()

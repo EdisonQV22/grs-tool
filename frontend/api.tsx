@@ -9,4 +9,10 @@ const api = axios.create({
     },
     });
 
+export const getUserProjects =async () =>{
+    const response= await api.get('/projects/user',{
+        withCredentials: true
+    });
+    return response.data;
+}
 export default api;

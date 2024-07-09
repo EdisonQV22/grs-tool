@@ -2,7 +2,7 @@
 'use client';
 import background from '../../public/background.png';
 import { useRouter } from 'next/navigation';
-import React, { useContext, useState } from 'react';
+import React, { useEffect, useContext, useState } from 'react';
 import { Button } from 'primereact/button';
 import { Password } from 'primereact/password';
 import { LayoutContext } from '../../layout/context/layoutcontext';
@@ -14,13 +14,17 @@ import { locale, addLocale } from 'primereact/api';
 import api from '../../api';
 import Cookies from 'js-cookie';
 import path from 'path';
+import useAuth from '../../utils/authContext';
 
 const LoginPage = () => {
     const [email, setEmail] = useState(''); // [valor, funcion para actualizar el valor 
     const [password, setPassword] = useState('');
     const [errorMessage, setErrorMessage] = useState('');
     const { layoutConfig } = useContext(LayoutContext);
-    // const header = <div className="font-bold mb-3">Elija una contraseña</div>;
+    const [ isLoading, setIsLoading] = useState(false);
+    const [user, loading] = useState(true);
+    const router = useRouter();
+    
     addLocale('es', {
         firstDayOfWeek: 1,
         dayNames: ['domingo', 'lunes', 'martes', 'miércoles', 'jueves', 'viernes', 'sábado'],
@@ -41,29 +45,18 @@ const LoginPage = () => {
             return "Medio";
         }
     };
-    const footer = (
-        
-        <>
-            <Divider />
-            <p className="mt-2">Sugerencias</p>
-            <ul className="pl-4 ml-2 mt-0 line-height-3">
-                <li>Al menos una minúscula</li>
-                <li>Al menos una mayúscula</li>
-                <li>Al menos un número</li>
-                <li>Mínimo 8 caracteres</li>
-            </ul>
-        </>
-    );
 
-    const router = useRouter();
     const containerClassName = classNames('surface-ground flex align-items-center justify-content-center min-h-screen min-w-screen overflow-hidden', { 'p-input-filled': layoutConfig.inputStyle === 'filled' });
 
     //Funcion para capturar los datos del usuario
     const handleSubmit = async (e: { preventDefault: () => void; }) => {
         e.preventDefault();
+        setIsLoading(true);
+        setTimeout(async()=>{
         try {
             const response = await api.post('/auth/login', { email, password });
             const token = response.data.token;
+            console.log('token:',token);
             if (token) {
                 Cookies.set('token', token,{path: '/'});
                 router.push('/dashboard');
@@ -75,7 +68,10 @@ const LoginPage = () => {
         } catch (error) {
             setErrorMessage('Error: revise sus credenciales');
             console.error('Login error:', error);
+        }finally{
+            setIsLoading(false);
         }
+    }, 1000);
     };
     return (
         <div className={containerClassName}
@@ -185,7 +181,8 @@ const LoginPage = () => {
                                     </div>
                                 </Link>
                             </div>
-                            <Button label="Ingresar" className="button-login" onClick={() => router.push('/')}
+                            <Button label={isLoading? '':' Ingresar'}className="button-login" onClick={handleSubmit}
+                            disabled={isLoading}
                                 style={{
                                     border: '1.75px solid #424242',
                                     borderRadius: '10px',
@@ -200,7 +197,12 @@ const LoginPage = () => {
                                     justifyContent: 'center', // Centrar horizontalmente
                                     alignContent: 'center', // Centrar verticalmente
                                     margin: 'auto' // Centrar respecto a su contenedor padre
-                                }}></Button>
+                                }}>
+                                    {isLoading && <i className='pi pi-spin pi-spinner'
+                                    style={{
+                                        fontSize:'1.5rem'
+                                    }}></i>}
+                                </Button>
                         </div>
                         </form>
                     </div>
