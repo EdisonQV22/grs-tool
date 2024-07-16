@@ -11,19 +11,24 @@ const AppMenuitem = ({ item }: { item: AppMenuItem }) => {
     };
 
     return (
-        <li className="layout-menuitem" >
+        <li className="layout-menuitem">
             <Link href={item.to || ''} passHref>
-                <div onClick={(e) => itemClick(e)} className="p-ripple" style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', cursor: 'pointer' }}>
+                <div onClick={(e) => itemClick(e)} className="p-ripple" style={{ 
+                    display: 'flex',
+                    alignItems: 'center',
+                    cursor: 'pointer',
+                }}>
                     <i className={`layout-menuitem-icon ${item.icon}`} style={{ 
-                        fontSize: '1.75rem', // Ajusta el tamaño del icono según tus necesidades
+                        fontSize: '1.75rem',
                         color: '#343a40',
-                        marginBottom:'0.25rem',
-                        paddingTop: '0.5rem', // Ajusta el espacio entre el icono y el borde del contenedor
+                        marginRight: '0.5rem', // Espacio entre el icono y el texto
+                        marginBottom:'3rem',
+                        marginLeft:'0.5rem'
                     }}></i>
                     <span className="layout-menuitem-root-text" style={{
                         color: '#343a40',
-                        paddingBottom: '2rem', // Ajusta el espacio entre el texto y el borde del contenedor
-                        fontSize: '1rem', // Ajusta el tamaño del texto según tus necesidades
+                        fontSize: '1rem',
+                        marginBottom:'2.5rem'
                     }}>{item.label}</span>
                 </div>
             </Link>

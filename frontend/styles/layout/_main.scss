@@ -25,3 +25,14 @@ a {
 .layout-wrapper {
     min-height: 100vh;
 }
+
+.p-password input {
+    padding-right: 2.5rem; /* Ajusta el espacio para el icono */
+}
+
+.p-password .p-password-toggler {
+    position: absolute;
+    top: 50%;
+    right: 0.5rem; /* Ajusta según sea necesario */
+    transform: translateY(-50%);
+}

@@ -108,26 +108,6 @@ const RegisterPage = () => {
                                 borderRadius: '10px',
                                 
                                 }} />
-                            
-
-                            <label htmlFor="password1" className="block text-900 font-medium text-xl mb-2"
-                            style={{
-                                fontSize: '15px !important',
-                                fontWeight: '500 !important',
-                                fontFamily: '"Poppins", sans-serif'
-                            }}>
-                                Contraseña
-                            </label>
-                            <Password inputId="password1" value={password} onChange={(e) => setPassword(e.target.value)} placeholder="Ingrese su contraseña" toggleMask className="w-full mb-5" inputClassName="w-full p-3 md:w-25rem"
-                            style={{
-                                height:'2.7rem',
-                                marginBottom:'20px !important',
-                                backgroundColor: '#EEEEEE',
-                                borderRadius: '10px !important',
-                                
-                            }}></Password>
-
-                            
                             <div className="flex align-items-center justify-content-between mb-5 gap-5" 
                             onClick={() => router.push('/')}
                             style={{

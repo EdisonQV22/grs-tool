@@ -1,16 +1,14 @@
 'use client';
-import React, { useState, useEffect, useMemo } from 'react';
+import React, { useState, useEffect, useMemo, useRef } from 'react';
 import { InputText } from 'primereact/inputtext';
 import { Button } from 'primereact/button';
-import { InputTextarea } from 'primereact/inputtextarea';
-import { Dropdown } from 'primereact/dropdown';
-import { Calendar } from 'primereact/calendar';
 import { Message } from 'primereact/message';
 import api from '../../../../api';
 import { on } from 'events';
 import { getToken } from '../../../../utils/helper';
 import { useRouter } from 'next/navigation';
 import UserProjectsTable from './all/userProjects';
+import { AutoComplete } from 'primereact/autocomplete';
 interface DropdownItem {
     name: string;
     code: string;
@@ -25,9 +23,12 @@ const content = (
     </div>
 );
 const Projects = () => {
+    
     const router = useRouter();
     const [date, setDate] = useState<null | { name: string; code: string }>(null);
     const [dropdownItem, setDropdownItem] = useState<null | { name: string; code: string }>(null);
+    const [selectedProject, setSelectedEmail] = useState('');
+    const [suggestions, setSuggestions] = useState<DropdownItem[]>([]);
     const dropdownItems = useMemo(
         () => [
             { name: 'Option 1', code: 'Option 1' },
@@ -111,7 +112,7 @@ const Projects = () => {
                     </small>
                     {/* Crear nuevo proyecto */}
                     <div className="col-12 lg:co-6 xl:col-3">
-                        <div className="card mb-0 cursor-pointer"
+                        <div className="card mb-0 cursor-pointer shadow-5"
                             onClick={() => router.push('/projects/newproject')}
                             style={{
                                 backgroundColor: 'var(--blue-100)',
@@ -119,9 +120,11 @@ const Projects = () => {
                                 justifyContent: 'right',
                                 width: '225px',
                                 display: 'flex',
-                                marginLeft: '40rem',
+                                height:'3rem ',
+                                marginLeft: '46rem',
                                 position: 'absolute',
-                                marginTop: '-5rem'
+                                marginTop: '-5rem',
+                                paddingBottom:'2.5rem'
                             }}
 
                         >
@@ -145,6 +148,7 @@ const Projects = () => {
                     <div className='flex flex-wrap' style={{
                         paddingTop: '0.5rem'
                     }}>
+
                     </div>
                     <UserProjectsTable></UserProjectsTable>
                 </div>

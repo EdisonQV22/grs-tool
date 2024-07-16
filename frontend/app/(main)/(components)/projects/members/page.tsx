@@ -39,9 +39,7 @@ const CreateNewMember = () => {
                 }
                 const response = await api.get(`/users/search/${query}`, {
                     withCredentials: true
-                }
-                )
-                ;
+                });
                 console.log('Fetching suggestions for:', response.data);
                 setSuggestions(response.data);
             }else{

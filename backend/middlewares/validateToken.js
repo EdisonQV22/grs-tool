@@ -1,7 +1,7 @@
 const jwt = require('jsonwebtoken');
 
 const authRequired = (req, res, next) => {
-    const { token } = req.cookies;
+    const { token } = req.cookies || req.headers['authorization'];
     if (!token){
         return res.status(401).json({ msg: 'No autorizado' });
     }

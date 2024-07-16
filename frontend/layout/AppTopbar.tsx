@@ -60,13 +60,16 @@ const AppTopbar = forwardRef<AppTopbarRef>((props, ref) => {
 
             <div ref={topbarmenuRef} className={classNames('layout-topbar-menu', { 'layout-topbar-menu-mobile-active': layoutState.profileSidebarVisible })}>
                 <button type="button" className="p-link layout-topbar-button"
+                onClick={() => router.push('/profile')}
                 style={{
                     color: 'white'
                 }}>
-                    <i className="pi pi-user"></i>
+                    <i className="pi pi-user"
+                    // onClick={() => router.push('/profile')}
+                    ></i>
                     <span>Perfil</span>
                 </button>
-                <Link href="/documentation">
+                <Link href="/logout">
                     <button type="button" className="p-link layout-topbar-button" onClick={handleLogout}
                     style={{
                         color: 'white'

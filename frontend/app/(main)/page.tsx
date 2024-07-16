@@ -1,77 +1,70 @@
-/* eslint-disable @next/next/no-img-element */
 'use client';
 import background from '../../public/background.png';
 import { useRouter } from 'next/navigation';
-import React, { useEffect, useContext, useState } from 'react';
+import React, { useEffect, useContext, useState, useRef } from 'react';
 import { Button } from 'primereact/button';
 import { Password } from 'primereact/password';
 import { LayoutContext } from '../../layout/context/layoutcontext';
 import { InputText } from 'primereact/inputtext';
 import { classNames } from 'primereact/utils';
 import Link from 'next/link';
-import { Divider } from 'primereact/divider';
-import { locale, addLocale } from 'primereact/api';
 import api from '../../api';
 import Cookies from 'js-cookie';
-import path from 'path';
 import useAuth from '../../utils/authContext';
+import { Toast } from 'primereact/toast';
 
 const LoginPage = () => {
     const [email, setEmail] = useState(''); // [valor, funcion para actualizar el valor 
     const [password, setPassword] = useState('');
+    const [showPassword, setShowPassword] = useState(false);
     const [errorMessage, setErrorMessage] = useState('');
     const { layoutConfig } = useContext(LayoutContext);
-    const [ isLoading, setIsLoading] = useState(false);
+    const [isLoading, setIsLoading] = useState(false);
     const [user, loading] = useState(true);
     const router = useRouter();
-    
-    addLocale('es', {
-        firstDayOfWeek: 1,
-        dayNames: ['domingo', 'lunes', 'martes', 'miércoles', 'jueves', 'viernes', 'sábado'],
-        dayNamesShort: ['dom', 'lun', 'mar', 'mié', 'jue', 'vie', 'sáb'],
-        dayNamesMin: ['D', 'L', 'M', 'X', 'J', 'V', 'S'],
-        monthNames: ['enero', 'febrero', 'marzo', 'abril', 'mayo', 'junio', 'julio', 'agosto', 'septiembre', 'octubre', 'noviembre', 'diciembre'],
-        monthNamesShort: ['ene', 'feb', 'mar', 'abr', 'may', 'jun', 'jul', 'ago', 'sep', 'oct', 'nov', 'dic'],
-    });
-    locale('es');
-    const translateFeedback = (password:any) => {
-        if (password.length < 6) {
-            return "Muy débil";
-        } else if (password.length < 8) {
-            return "Débil";
-        } else if (password.match(/^(?=.*[a-z])(?=.*[A-Z])(?=.*\d).{8,}$/)) {
-            return "Fuerte";
-        } else {
-            return "Medio";
-        }
-    };
-
+    const toast = useRef<Toast>(null);
     const containerClassName = classNames('surface-ground flex align-items-center justify-content-center min-h-screen min-w-screen overflow-hidden', { 'p-input-filled': layoutConfig.inputStyle === 'filled' });
 
-    //Funcion para capturar los datos del usuario
+    //Inicio de sesión
     const handleSubmit = async (e: { preventDefault: () => void; }) => {
         e.preventDefault();
-        setIsLoading(true);
-        setTimeout(async()=>{
-        try {
-            const response = await api.post('/auth/login', { email, password });
-            const token = response.data.token;
-            console.log('token:',token);
-            if (token) {
-                Cookies.set('token', token,{path: '/'});
-                router.push('/dashboard');
-            }else{
-                setErrorMessage('Error: token no recibido');
-                console.log('Token not found');
-            }
-            
-        } catch (error) {
-            setErrorMessage('Error: revise sus credenciales');
-            console.error('Login error:', error);
-        }finally{
-            setIsLoading(false);
+        if (!email || !password) {
+            setErrorMessage('Por favor, complete todos los campos.');
+            toast.current?.show({
+                severity: 'error',
+                summary: 'Campos obligatorios vacíos',
+                detail: 'Por favor, complete todos los campos',
+                life: 3000
+            })
+            return;
         }
-    }, 1000);
+        setIsLoading(true);
+        setTimeout(async () => {
+            try {
+                const response = await api.post('/auth/login', { email, password });
+                const token = response.data.token;
+                console.log('token:', token);
+                if (token) {
+                    Cookies.set('token', token, { path: '/' });
+                    router.push('/dashboard');
+                } else {
+                    setErrorMessage('Error: token no recibido');
+                    console.log('Token not found');
+                }
+
+            } catch (error) {
+                setErrorMessage('Error: revise sus credenciales');
+                toast.current?.show({
+                    severity: 'error',
+                    summary: 'Credenciales incorrectas',
+                    detail: 'El correo o contraseña ingresados son incorrectos',
+                    life: 3000
+                })
+                console.error('Login error:', error);
+            } finally {
+                setIsLoading(false);
+            }
+        }, 1000);
     };
     return (
         <div className={containerClassName}
@@ -87,6 +80,7 @@ const LoginPage = () => {
                     padding: '40px 0px 40px 0px',
                     backgroundColor: '#ffffff',
                 }}>
+                <Toast ref={toast} />
                 <img src={`/layout/images/logo-${layoutConfig.colorScheme === 'light' ? 'dark' : 'white'}.svg`} alt="GRS logo" className="mb-2 w-3rem flex-shrink-0" />
                 <div
                     style={{
@@ -110,100 +104,110 @@ const LoginPage = () => {
                                 }}>Inicia sesión para continuar</span>
                         </div>
                         <form onSubmit={handleSubmit}>
-                        <div>
-                            <label htmlFor="email1" className="block text-900 text-xl font-medium mb-2"
-                                style={{
-                                    fontSize: '15px !important',
-                                    fontWeight: '500 !important',
-                                    fontFamily: '"Poppins", sans-serif'
-                                }}>
-                                Correo electrónico
-                            </label>
-                            <InputText value={email} type="text" placeholder="Ingrese su correo electrónico" className="w-full md:w-25rem mb-5"
-                                style={{
-                                    padding: '0.8rem',
-                                    marginBottom: '20px !important',
-                                    border: '1.75px solid #BDBDBD',
-                                    borderRadius: '10px',
-
-                                }}
-                                onChange={(e) =>setEmail(e.target.value)}/>
-
-                            <label htmlFor="password1" className="block text-900 font-medium text-xl mb-2"
-                                style={{
-                                    fontSize: '15px !important',
-                                    fontWeight: '500 !important',
-                                    fontFamily: '"Poppins", sans-serif'
-                                }}>
-                                Contraseña
-                            </label>
-                            <Password inputId="password1" value={password} onChange={(e) => setPassword(e.target.value)} placeholder="Ingrese su contraseña"
-                            feedback={true}
-                            promptLabel="Ingrese su contraseña"
-                            weakLabel="Muy débil"
-                            mediumLabel="Débil"
-                            strongLabel="Fuerte"
-                            className="w-full mb-5" inputClassName="w-full p-3 md:w-25rem"
-                                style={{
-                                    height: '2.7rem',
-                                    marginBottom: '20px !important',
-                                    backgroundColor: '#EEEEEE',
-                                    borderRadius: '10px !important',
-
-                                }}
-                                ></Password>
-
-                            <div className="flex align-items-center justify-content-between mb-5 gap-5"
-                                style={{
-                                    marginBottom: '10px !important',
-                                }}>
-
-                                <a className="font-medium no-underline ml-2 text-right cursor-pointer"
+                            <div>
+                                <label htmlFor="email1" className="block text-900 text-xl font-medium mb-2"
                                     style={{
-                                        color: '#474747',
-                                        fontSize: '13px !important',
+                                        fontSize: '15px !important',
                                         fontWeight: '500 !important',
-                                        fontFamily: '"Poppins", sans-serif',
+                                        fontFamily: '"Poppins", sans-serif'
                                     }}>
-                                    ¿Olvidó su contraseña?
-                                </a>
-                            </div>
-                            <div className="flex align-items-center justify-content-between mb-5 gap-5"
-                                style={{
-                                    marginBottom: '20px !important',
-                                }}>
-                                <Link href="/auth/register">
-                                    <div className="font-medium no-underline ml-2 text-right cursor-pointer" 
-                                    style={{ 
-                                        color: '#424242',
-                                        fontSize: '13px' }}>
-                                        No tiene una cuenta ¿Regístrese?
-                                    </div>
-                                </Link>
-                            </div>
-                            <Button label={isLoading? '':' Ingresar'}className="button-login" onClick={handleSubmit}
-                            disabled={isLoading}
-                                style={{
-                                    border: '1.75px solid #424242',
-                                    borderRadius: '10px',
-                                    fontSize: '18px',
-                                    fontFamily: '"Poppins", sans-serif',
-                                    alignItems: 'center',
-                                    width: '80%',
-                                    height: '2.7rem',
-                                    color: '#ffffff ',
-                                    backgroundColor: '#000000',
-                                    display: 'flex', // Agregar flexbox
-                                    justifyContent: 'center', // Centrar horizontalmente
-                                    alignContent: 'center', // Centrar verticalmente
-                                    margin: 'auto' // Centrar respecto a su contenedor padre
-                                }}>
-                                    {isLoading && <i className='pi pi-spin pi-spinner'
+                                    Correo electrónico
+                                </label>
+                                <InputText value={email} type="text" placeholder="Ingrese su correo electrónico" className="w-full md:w-25rem mb-5"
                                     style={{
-                                        fontSize:'1.5rem'
-                                    }}></i>}
+                                        padding: '0.8rem',
+                                        marginBottom: '20px !important',
+                                        border: '1.75px solid #BDBDBD',
+                                        borderRadius: '10px',
+
+                                    }}
+                                    onChange={(e) => setEmail(e.target.value)} />
+
+                                <label htmlFor="password1" className="block text-900 font-medium text-xl mb-2"
+                                    style={{
+                                        fontSize: '15px !important',
+                                        fontWeight: '500 !important',
+                                        fontFamily: '"Poppins", sans-serif'
+                                    }}>
+                                    Contraseña
+                                </label>
+
+                                <input id="password1" value={password} onChange={(e) => setPassword(e.target.value)} placeholder="Ingrese su contraseña"
+                                    className='w-full mb-5 p-inputtext p-component p-filled'
+                                    type={showPassword ?'text':'password'}
+                                    style={{
+                                        height: '2.7rem',
+                                        marginBottom: '20px !important',
+                                        backgroundColor: '#EEEEEE',
+                                        borderRadius: '10px !important',
+                                    }}
+                                ></input>
+                                <Button
+                                    type='button'
+                                    icon={showPassword ? 'pi pi-eye-slash' : 'pi pi-eye'}
+                                    onClick={() => setShowPassword(!showPassword)}
+                                    className="p-button-text p-button-secondary"
+                                    style={{
+                                        position: 'absolute',
+                                        right: '28rem',
+                                        top: '50%',
+                                        transform: 'translateY(80%)',
+                                        zIndex: '2',
+                                        
+                                    }}
+                                />
+                                <div className="flex align-items-center justify-content-between mb-5 gap-5"
+                                    style={{
+                                        marginBottom: '10px !important',
+                                    }}>
+
+                                    <a className="font-medium no-underline ml-2 text-right cursor-pointer"
+                                        style={{
+                                            color: '#474747',
+                                            fontSize: '13px !important',
+                                            fontWeight: '500 !important',
+                                            fontFamily: '"Poppins", sans-serif',
+                                        }}>
+                                        ¿Olvidó su contraseña?
+                                    </a>
+                                </div>
+                                <div className="flex align-items-center justify-content-between mb-5 gap-5"
+                                    style={{
+                                        marginBottom: '20px !important',
+                                    }}>
+                                    <Link href="/auth/register">
+                                        <div className="font-medium no-underline ml-2 text-right cursor-pointer"
+                                            style={{
+                                                color: '#424242',
+                                                fontSize: '13px'
+                                            }}>
+                                            No tiene una cuenta ¿Regístrese?
+                                        </div>
+                                    </Link>
+                                </div>
+                                <Button label={isLoading ? '' : ' Ingresar'} className="button-login" onClick={handleSubmit}
+                                    disabled={isLoading}
+                                    style={{
+                                        border: '1.75px solid #424242',
+                                        borderRadius: '10px',
+                                        fontSize: '18px',
+                                        fontFamily: '"Poppins", sans-serif',
+                                        alignItems: 'center',
+                                        width: '80%',
+                                        height: '2.7rem',
+                                        color: '#ffffff ',
+                                        backgroundColor: '#000000',
+                                        display: 'flex', // Agregar flexbox
+                                        justifyContent: 'center', // Centrar horizontalmente
+                                        alignContent: 'center', // Centrar verticalmente
+                                        margin: 'auto' // Centrar respecto a su contenedor padre
+                                    }}>
+                                    {isLoading && <i className='pi pi-spin pi-spinner'
+                                        style={{
+                                            fontSize: '1.5rem'
+                                        }}></i>}
                                 </Button>
-                        </div>
+                            </div>
                         </form>
                     </div>
                 </div>

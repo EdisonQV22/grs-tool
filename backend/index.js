@@ -30,6 +30,7 @@ app.use(route + '/api/v1/requirements', require('./routes/requirement.routes'));
 app.use(route + '/api/v1/users', require('./routes/user.routes'));
 app.use(route + '/api/v1/auth', require('./routes/auth.routes'));
 app.use(route + '/api/v1/roles', require('./routes/role.routes'));
+app.use(route + '/api/v1/profile', require('./routes/profile.routes'));
 
 app.use((req, res, next) => {
     next(errors.NotFound());
