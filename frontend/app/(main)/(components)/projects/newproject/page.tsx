@@ -16,55 +16,30 @@ interface DropdownItem {
     name: string;
     code: string;
 }
+interface CreateNewProjectProps {
+    onCancel: () => void; //Para cancelar y cerrar el modal
+    onProjectCreated: ()=> void; //Para indicar que se ha creado el proyecto correctamente
+}
 
 
 addLocale('es', {
     firstDayOfWeek: 1,
-    // showMonthAfterYear: true,
     dayNames: ['domingo', 'lunes', 'martes', 'miércoles', 'jueves', 'viernes', 'sábado'],
     dayNamesShort: ['dom', 'lun', 'mar', 'mié', 'jue', 'vie', 'sáb'],
-    dayNamesMin: ['Do', 'Lu', 'Ma', 'Mi', 'Ju', 'Vi', 'Sa'],
+    dayNamesMin: ['Dom', 'Lun', 'Mar', 'Mie', 'Jue', 'Vie', 'Sab'],
     monthNames: ['enero', 'febrero', 'marzo', 'abril', 'mayo', 'junio', 'julio', 'agosto', 'septiembre', 'octubre', 'noviembre', 'diciembre'],
     monthNamesShort: ['ene', 'feb', 'mar', 'abr', 'may', 'jun', 'jul', 'ago', 'sep', 'oct', 'nov', 'dic'],
     today: 'Hoy',
     clear: 'Limpiar'
 });
-const content = (
-    <div className="flex flex-row-reverse flex-flex-wrap-reverse">
-        <div className="flex align-items-center justify-content-center" >
-            <div className="ml-2">Proyecto creado correctamente</div>
-        </div>
-    </div>
-);
-const CreateNewProject = () => {
-
-    const [date, setDate] = useState<Nullable<Date>>(null);
-    const router = useRouter();
-    
-    const [dropdownItem, setDropdownItem] = useState<null | { name: string; code: string }>(null);
-    const dropdownItems = useMemo(
-        () => [
-            { name: 'Option 1', code: 'Option 1' },
-            { name: 'Option 2', code: 'Option 2' },
-            { name: 'Option 3', code: 'Option 3' }
-        ],
-        []
-    );
-
-    useEffect(() => {
-        setDropdownItem(dropdownItems[0]);
-    }, [dropdownItems]);
+const CreateNewProject: React.FC<CreateNewProjectProps> = ({ onCancel, onProjectCreated }) => {
     const [projectName, setName] = useState('');
     const [objGeneral, setObjGeneral] = useState('');
     const [objSpecific, setObjSpecific] = useState('');
     const [created, setCreated] = useState<Date | undefined>(undefined);
     const [endDate, setEndDate] = useState<Date | undefined>(undefined);
-    const [showSuccessMessage, setShowSuccessMessage] = useState(false);
-    const toast = useRef<Toast>(null);
-    //Mensaje de confirmación
-    const showToast = () => {
-        toast.current?.show({ severity: 'info', summary: 'Info', detail: 'Proyecto creado correctamente' });
-    }
+    const [errorMessage, setErrorMessage] = useState('');
+
     const handleDateChange = (e: any) => {
         const selectedDate = e.value as Date;
         setCreated(selectedDate);
@@ -73,15 +48,19 @@ const CreateNewProject = () => {
         const selectedDate = e.value as Date;
         setEndDate(selectedDate);
     }
+
     const handleSubmit = async () => {
+        if(!projectName || !objGeneral || !objSpecific){
+            setErrorMessage('Este campo es obligatorio');
+            return;
+        }
         try {
-            const token = getToken()
-            console.log('token:', token);
+            const token = getToken();
             if (!token) {
                 throw new Error('Token not found');
             }
             await api.post('/projects/create', {
-                projectName,
+                nameProject: projectName,
                 objGeneral,
                 objSpecific,
                 created,
@@ -90,7 +69,8 @@ const CreateNewProject = () => {
                 {
                     withCredentials: true,
                 });
-            showToast();
+            onProjectCreated();
+            onCancel();
         } catch (error) {
             console.error('Create project error:', error);
         }
@@ -98,77 +78,33 @@ const CreateNewProject = () => {
 
     return (
         <div className="grid">
-
-            <Toast ref={toast} position='top-center'></Toast>
-
-            <div className="col-12" style={{
-                marginTop: '-30px',
-                marginLeft: '-150px',
-                width: '67rem',
-                padding: '25px 20px 0px 10px',
+            <div className="col-6" style={{
+                width: '47rem',
+                marginBottom: '-50px'
             }}>
-
                 <div className="card">
-                    <Tooltip target=".custom-target-icon" />
-                    <i
-                        className='pi pi-arrow-left custom-target-icon p-text-secondary'
-                        onClick={() => router.push('/projects')}
-                        data-pr-tooltip='Regresar'
-                        data-pr-position="right"
-                        data-pr-at="right+5 top"
-                        data-pr-my="left center-2"
-                        style={{
-                            fontSize: '1.75rem',
-                            color: 'rgba(0,0,0,0.9)',
-                            transition: 'background-color 0.3s ease',
-                            backgroundColor: 'white',
-                            border: 'none',
-                            marginTop: '-10px',
-                            cursor: 'pointer'
-                        }}
-                    >
-                    </i>
-                    <div className="col-12 lg:co-6 xl:col-3">
-                        <div className="card mb-0 cursor-pointer"
-                            onClick={() => router.push('/projects/newproject')}
-                            style={{
-                                backgroundColor: 'var(--blue-100)',
-                                transition: 'background-color 0.3s ease',
-                                justifyContent: 'right',
-                                width: '225px',
-                                height: '5rem',
-                                display: 'flex',
-                                marginLeft: '40rem',
-                                position: 'absolute',
-                                marginTop: '-2rem'
-                            }}
-
-                        >
-                            <div className="flex align-items-center justify-content-center" style={{
-                                height: '1.5rem'
-                            }}>
-                                <div>
-                                    <span className="block text-900 font-medium mb-3">Crear nuevo proyecto</span>
-                                </div>
-                                <div className="flex align-items-center justify-content-center bg-blue-100 border-round" style={{ width: '2.5rem', height: '2.5rem' }}>
-                                    <i className="pi pi-plus text-green-500"
-                                        style={{
-                                            fontSize: '1.7rem',
-                                            alignContent: 'center'
-                                        }} />
-                                </div>
-                            </div>
-                        </div>
-                    </div>
                     <h5>Detalles del proyecto</h5>
                     <div className="p-fluid formgrid grid">
                         <div className="field col-12">
                             <label htmlFor="nameProject"
                                 style={{
                                     fontWeight: 'bold',
-                                    fontSize: '16px',
+                                    fontSize: '15px',
                                 }}
-                            >Nombre:</label>
+                            >Nombre:<sup style={{
+                                color: 'red'
+                            }}>*</sup>{errorMessage && (
+                                <div 
+                                style={{ 
+                                    color: 'red',
+                                    fontWeight:'normal', 
+                                    display:'inline-flex',
+                                    position:'relative',
+                                    marginLeft:'10px',
+                                    }}>
+                                    {errorMessage}
+                                </div>
+                            )} </label>
                             <InputText
                                 id="nameProject"
                                 type="text"
@@ -181,7 +117,22 @@ const CreateNewProject = () => {
                                 style={{
                                     fontWeight: 'bold',
                                     fontSize: '15px',
-                                }}>Objetivo General:</label>
+                                }}>Objetivo General:<sup style={{
+                                    color: 'red'
+                                }}>*</sup>
+                                {errorMessage && (
+                                <div 
+                                style={{ 
+                                    color: 'red',
+                                    fontWeight:'normal', 
+                                    display:'inline-flex',
+                                    position:'relative',
+                                    marginLeft:'10px',
+                                    }}>
+                                    {errorMessage}
+                                </div>
+                            )} 
+                                </label>
                             <InputTextarea
                                 id="address"
                                 rows={4}
@@ -194,7 +145,22 @@ const CreateNewProject = () => {
                                 style={{
                                     fontWeight: 'bold',
                                     fontSize: '15px',
-                                }}>Objetivo(s) específico(s):</label>
+                                }}>Objetivo(s) específico(s):<sup style={{
+                                    color: 'red'
+                                }}>*</sup>
+                                {errorMessage && (
+                                <div 
+                                style={{ 
+                                    color: 'red',
+                                    fontWeight:'normal', 
+                                    display:'inline-flex',
+                                    position:'relative',
+                                    marginLeft:'10px',
+                                    }}>
+                                    {errorMessage}
+                                </div>
+                            )} 
+                                </label>
                             <InputTextarea
                                 id="city"
                                 rows={4}
@@ -212,10 +178,14 @@ const CreateNewProject = () => {
                                 id="buttondisplay"
                                 locale='es'
                                 value={created}
-                                onChange={handleDateChange} showIcon />
+                                onChange={handleDateChange} showIcon 
+                                style={{
+                                    width: '11rem'
+                                }}
+                                />
                         </div>
                         <div className="field col-4 ">
-                            <label htmlFor="city"
+                            <label
                                 style={{
                                     fontWeight: 'bold',
                                     fontSize: '15px',
@@ -224,12 +194,42 @@ const CreateNewProject = () => {
                                 id="buttondisplay"
                                 locale='es'
                                 value={endDate}
-                                onChange={handleEndDateChange} showIcon />
+                                onChange={handleEndDateChange} showIcon 
+                                style={{
+                                    width: '11rem'
+                                }}
+                                />
                         </div>
+                    </div>
+                    <div style={{
+                        display: 'flex',
+                        justifyContent: 'center', // Centra horizontalmente
+                        alignItems: 'center', // Centra verticalmente si es necesario
+                        margin: '10px' // Espacio alrededor de los botones
+                    }}>
                         <Button label="Crear proyecto"
                             onClick={handleSubmit}
+                            className='shadow-6 borde-none'
                             style={{
-                                border: '0.75px solid #424242',
+                                borderRadius: '10px',
+                                fontSize: '16px',
+                                fontFamily: '"Poppins", sans-serif',
+                                alignItems: 'center',
+                                width: '25%',
+                                height: '2.5rem',
+                                color: '#ffffff ',
+                                backgroundColor: '#1C4587',
+                                position: 'relative',
+                                justifyContent: 'center', // Centrar horizontalmente
+                                alignContent: 'center', // Centrar verticalmente
+                                margin: '10px' // Centrar respecto a su contenedor padre
+                            }
+                            } />
+                        <Button
+                            label='Cancelar'
+                            onClick={onCancel}
+                            className='shadow-6 border-none'
+                            style={{
                                 borderRadius: '10px',
                                 fontSize: '16px',
                                 fontFamily: '"Poppins", sans-serif',
@@ -237,19 +237,18 @@ const CreateNewProject = () => {
                                 width: '22%',
                                 height: '2.5rem',
                                 color: '#ffffff ',
-                                backgroundColor: '#1C4587',
-                                display: 'flex', // Agregar flexbox
+                                backgroundColor: '#E22B12',
+                                position: 'relative',
                                 justifyContent: 'center', // Centrar horizontalmente
                                 alignContent: 'center', // Centrar verticalmente
-                                margin: 'auto' // Centrar respecto a su contenedor padre
+                                margin: '10px' // Centrar respecto a su contenedor padre
                             }
-                            } />
-                    </div>
-
+                            }
+                        ></Button>
+                        </div>
                 </div>
             </div>
         </div>
     );
 };
-
 export default CreateNewProject;

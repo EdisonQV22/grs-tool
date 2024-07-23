@@ -12,6 +12,7 @@
   "author": "Edinson Roberto Quizhpe Vizcaíno",
   "license": "ISC",
   "dependencies": {
+    "@react-pdf/renderer": "^3.4.4",
     "axios": "^1.6.8",
     "bcrypt": "^5.1.1",
     "bcryptjs": "^2.4.3",

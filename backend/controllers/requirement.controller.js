@@ -1,10 +1,31 @@
-const Requirement = require('../models/requirement.model');
+const {Requirement, FunctionalRequirement, NonFunctionalRequirement} = require('../models/requirement.model');
+const Project = require('../models/project.model');
 const RequirementController = {};
 
-//Method to get all requirements of the project
+//Metodo para obtener todos los requisitos de un proyecto
 RequirementController.getRequirements = async (req, res) => {
     try {
-        let requirements = await Requirement.find();
+        const{projectID} =req.params;
+        const requirements = await Requirement.find({project: projectID}).populate('Project');
+        if (!requirements) {
+            return res.status(404).json({ message: 'No se encontraron requisitos para este proyecto.' });
+        }
+        res.status(200).json(requirements);
+    } catch (error) {
+        console.log('Error: ',error);
+        res.status(500).json({
+            message: 'Error al obtener requisitos'
+        });
+    }
+};
+//Obtener requisitos ACTIVOS
+RequirementController.getActiveRequirements = async (req, res) => {
+    try {
+        const{projectID} =req.params;
+        const requirements = await Requirement.find({ project: projectID, active: true }).populate('project');
+        if (!requirements) {
+            return res.status(404).json({ message: 'No se encontraron requisitos para este proyecto.' });
+        }
         res.status(200).json(requirements);
     } catch (error) {
         res.status(500).json({
@@ -12,7 +33,8 @@ RequirementController.getRequirements = async (req, res) => {
         });
     }
 };
-//Method to get a requirement by id
+
+//Metodo para obtener un requisito por id
 RequirementController.getRequirement = async (req, res) => {
     try {
         let requirement = await Requirement.findById(req.params.id);
@@ -28,51 +50,140 @@ RequirementController.getRequirement = async (req, res) => {
         });
     }
 };
-//Method to create a new requirement
+
+//Metodo para crear un nuevo requisito
 RequirementController.createRequirement = async (req, res) => {
     try {
-        const {name, description, priority, state, projectId} = req.body;
-        const requirement = new Requirement({
-            name,
-            description,
-            priority,
-            state,
-            projectId
-        });
+        const { name, description, priority, state, projectId, type, elicitationTechnique, actors, qualityAttribute } = req.body;
+        const project = await Project.findById(projectId);
+        if (!project) {
+            return res.status(404).json({
+                message: 'Proyecto no encontrado'
+            });
+        }
+        let requirement;
+        if (type === 'Functional') {
+            requirement = new FunctionalRequirement({
+                name,
+                description,
+                priority,
+                state,
+                projectId:project,
+                elicitationTechnique,
+                actors
+            });
+        } else if (type === 'NonFunctional') {
+            requirement = new NonFunctionalRequirement({
+                name,
+                description,
+                priority,
+                state,
+                projectId:project,
+                qualityAttribute
+            });
+        } else {
+            return res.status(400).json({
+                message: 'Tipo de requisito inválido'
+            });
+        }
+
         await requirement.save();
+        project.requirements.push(requirement._id);
+        await project.save();
         res.status(201).json({
             message: 'Requisito creado con éxito'
         });
     } catch (error) {
+        console.error('Error: ',error);
         res.status(500).json({
             message: 'Error al crear requisito'
         });
     }
 };
-//Method to update a requirement
+//Metodo para actualizar un requisito
 RequirementController.updateRequirement = async (req, res) => {
-    const { id } = req.params;
-    const requirement = {
-        requirementName: req.body.requirementName,
-        description: req.body.description,
-        priority: req.body.priority,
-        state: req.body.state,
-        projectId: req.body.projectId
-    };
-    await Requirement.findByIdAndUpdate(id, { $set: requirement }, { new: true });
-    res.json({
-        'status': 'Requisito actualizado '
-    });
-}   
-//Method to delete a requirement
-RequirementController.deleteRequirement = async (req, res) => {
-    const requirementDelete = await Requirement.findByIdAndDelete(req.params.id);
-    if (!requirementDelete) {
-        return res.status(404).json({
-            'error': 'Requisito no encontrado'
+    try {
+        const { id } = req.params;
+        const updateData = req.body;
+        // Eliminar el campo `project` de los datos de actualización si está presente
+        if (updateData.projectId) {
+            delete updateData.projectId;
+        }
+        let updatedRequirement;
+        const requirement = await Requirement.findById(id);
+        if (!requirement) {
+            return res.status(404).json({
+                message: 'Requisito no encontrado'
+            });
+        }
+        if (requirement.type === 'Functional') {
+            updatedRequirement = await FunctionalRequirement.findByIdAndUpdate(id, { $set: updateData }, { new: true });
+        } else if (requirement.type === 'NonFunctional') {
+            updatedRequirement = await NonFunctionalRequirement.findByIdAndUpdate(id, { $set: updateData }, { new: true });
+        } else {
+            return res.status(400).json({
+                message: 'Tipo de requisito inválido'
+            });
+        }
+        res.status(200).json({
+            message: 'Requisito actualizado con éxito',
+            updatedRequirement
         });
-    } else {
+    } catch (error) {
+        res.status(500).json({
+            message: 'Error al actualizar requisito'
+        });
+    }
+};
+
+//Metodo para eliminar un requisito de un proyecto
+RequirementController.deleteRequirement = async (req, res) => {
+    try {
+        const requirement = await Requirement.findById(req.params.id);
+        if (!requirement) {
+            return res.status(404).json({
+                message: 'Requisito no encontrado'
+            });
+        }
+        await requirement.remove(); // Usar remove para disparar hooks
+
+        // Actualizar el proyecto para eliminar la referencia al requisito
+        await Project.findByIdAndUpdate(requirement.projectId, {
+            $pull: { requirements: requirement._id }
+        });
         res.sendStatus(204);
+    } catch (error) {
+        res.status(500).json({
+            message: 'Error al eliminar requisito',
+            error: error.message
+        });
+    }
+};
+
+//Dar de baja un requisito en un proyecto
+RequirementController.deactivateRequirement = async (req, res) => {
+    try {
+        const { id } = req.params;
+        const requirement = await Requirement.findById(id);
+        if (!requirement) {
+            return res.status(404).json({
+                message: 'Requisito no encontrado'
+            });
+        }
+        requirement.active = false;
+        await requirement.save();
+        await Project.findByIdAndUpdate(requirement.projectId, {
+            $pull: { requirements: requirement._id }
+        });
+
+        res.status(200).json({
+            message: 'Requisito desactivado con éxito'
+        });
+    } catch (error) {
+        res.status(500).json({
+            message: 'Error al desactivar requisito'
+        });
     }
 }
+
 module.exports = RequirementController;

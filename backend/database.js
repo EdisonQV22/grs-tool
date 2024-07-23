@@ -1,6 +1,6 @@
 const mongoose= require('mongoose');
 const User = require('./models/user.model');
-const Role = require('./models/role.model');
+const UserRole = require('./models/userRole.model');
 const helper = require('./lib/helper');
 
 const connectDB = async (uri) => {
@@ -47,28 +47,24 @@ const createUserDefault = async () => {
 
 const createRolesDefault = async () => {
     try{
-        const count = await Role.estimatedDocumentCount();
+        const count = await UserRole.estimatedDocumentCount();
         if(count === 0){
-            await Role.insertMany([
+            await UserRole.insertMany([
                 {
-                    roleName: 'admin',
+                    name: 'admin',
                     permissions:[1]
                 },
                 {
-                    roleName: 'project manager',
-                    permissions:[2]
+                    name: 'gestor del proyecto',
+                    permissions:[2,3,4]
                 },
                 {
-                    roleName: 'developer',
-                    permissions:[3]
+                    name: 'analista de negocios',
+                    permissions:[5,6]
                 },
                 {
-                    roleName: 'quality auditor',
-                    permissions:[4]
-                },
-                {
-                    roleName: 'analyst',
-                    permissions:[5]
+                    name: 'validador',
+                    permissions:[7]
                 }
             ]);
         console.log('Roles Creados exitosamente');

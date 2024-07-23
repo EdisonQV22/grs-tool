@@ -6,93 +6,65 @@ import { Message } from 'primereact/message';
 import api from '../../../../api';
 import { on } from 'events';
 import { getToken } from '../../../../utils/helper';
-import { useRouter } from 'next/navigation';
 import UserProjectsTable from './all/userProjects';
-import { AutoComplete } from 'primereact/autocomplete';
+import CreateNewProject from './newproject/page';
+import { Dialog } from 'primereact/dialog';
+import { Toast } from 'primereact/toast';
 interface DropdownItem {
     name: string;
     code: string;
 }
-
-const content = (
-    <div className="flex flex-row-reverse flex-flex-wrap-reverse">
-        <div className="flex align-items-center justify-content-center">
-            <img alt="logo" src="https://primefaces.org/cdn/primereact/images/logo.png" width="32" />
-            <div className="ml-2">Proyecto creado correctamente</div>
-        </div>
-    </div>
-);
 const Projects = () => {
     
-    const router = useRouter();
-    const [date, setDate] = useState<null | { name: string; code: string }>(null);
-    const [dropdownItem, setDropdownItem] = useState<null | { name: string; code: string }>(null);
-    const [selectedProject, setSelectedEmail] = useState('');
-    const [suggestions, setSuggestions] = useState<DropdownItem[]>([]);
-    const dropdownItems = useMemo(
-        () => [
-            { name: 'Option 1', code: 'Option 1' },
-            { name: 'Option 2', code: 'Option 2' },
-            { name: 'Option 3', code: 'Option 3' }
-        ],
-        []
-    );
-
-    useEffect(() => {
-        setDropdownItem(dropdownItems[0]);
-    }, [dropdownItems]);
-    const [projectName, setName] = useState('');
-    const [objGeneral, setObjGeneral] = useState('');
-    const [objSpecific, setObjSpecific] = useState('');
-    const [created, setCreated] = useState<Date | undefined>(undefined);
-    const [endDate, setEndDate] = useState<Date | undefined>(undefined);
-    const [showSuccessMessage, setShowSuccessMessage] = useState(false);
-    const handleDateChange = (e: any) => {
-        const selectedDate = e.value as Date;
-        setCreated(selectedDate);
-    }
-    const handleEndDateChange = (e: any) => {
-        const selectedDate = e.value as Date;
-        setEndDate(selectedDate);
-    }
-    const handleSubmit = async () => {
+    const [displayModal, setDisplayModal] =useState(false);
+    const toast = useRef<Toast>(null);
+    useEffect(()=>{
+        loadProjects();
+    },[]);
+    const loadProjects =async()=>{
         try {
-            const token = getToken()
-            console.log('token:', token)
-            if (!token) {
-                throw new Error('Token not found');
-            }
-            await api.post('/projects/create', {
-                projectName,
-                objGeneral,
-                objSpecific,
-                created,
-                endDate,
-            },
-                {
-                    withCredentials: true,
-                });
-            setShowSuccessMessage(true);
-            setTimeout(() => {
-                setShowSuccessMessage(false);
-
-            }, (3000));
+            const response = await api.get('/projects/user', 
+            {withCredentials:true});
+            setProjects(response.data);
         } catch (error) {
-            console.error('Create project error:', error);
+            console.error('Error al cargar proyectos: ',error);
+            
         }
+    }
+    
+    const handleProjectCreated = async() =>{
+        await loadProjects();
+        setShowSuccessMessage(true);
+        setTimeout(()=>{
+            setShowSuccessMessage(false);
+        }, 3000);
+        setDisplayModal(false);
+        //MENSAJE DE CONFIRMACIÓN DE PROYECTO CREADO
+        toast.current?.show({ severity: 'success', summary: '', detail: 'Proyecto creado correctamente', life: 4000 });
+    }
+    const showDialog = () =>{
+        setDisplayModal(true);
+    }
+    //Ocultar modal
+    const hideDialog =()=>{
+        setDisplayModal(false);
+    }
+    interface Project{
+        _id: string,
+        nameProject: string,
+        objGeneral:string,
+        objEspecific: string,
+        created: Date,
+        endDate: Date
+    }
+    const [showSuccessMessage, setShowSuccessMessage] = useState(false);
+    const [projects, setProjects] =useState<Project[]>([]);
+    const handleDeleteProject =(projectId: string) =>{
+        setProjects((prevProjects) => prevProjects.filter((project)=> project._id !== projectId))
     }
 
     return (
-        <div className="grid">
-            {showSuccessMessage && <Message
-                style={{
-                    border: 'solid #696cff',
-                    borderWidth: '0 0 0 6px',
-                    color: '#696cff',
-                }}
-                severity="success"
-                content={content}
-            />}
+        <div className="grid">            
             <div className="col-12" style={{
                 marginLeft: '-10px'
             }}>
@@ -103,7 +75,7 @@ const Projects = () => {
                     <h5 style={{
                         marginBottom: '10px',
                         fontSize: '30px',
-                    }}>Proyectos</h5>
+                    }}>Mis Proyectos</h5>
                     <small id="username-help" style={{
                         fontStyle: 'italic',
                         fontSize: '0.9rem',
@@ -112,19 +84,19 @@ const Projects = () => {
                     </small>
                     {/* Crear nuevo proyecto */}
                     <div className="col-12 lg:co-6 xl:col-3">
-                        <div className="card mb-0 cursor-pointer shadow-5"
-                            onClick={() => router.push('/projects/newproject')}
+                        <Button className="card mb-0 cursor-pointer shadow-5 bg-blue-900"
+                            onClick={showDialog}
                             style={{
-                                backgroundColor: 'var(--blue-100)',
                                 transition: 'background-color 0.3s ease',
                                 justifyContent: 'right',
-                                width: '225px',
+                                width: '175px',
+                                border: 'none',
                                 display: 'flex',
-                                height:'3rem ',
+                                height:'4.5rem ',
                                 marginLeft: '46rem',
                                 position: 'absolute',
                                 marginTop: '-5rem',
-                                paddingBottom:'2.5rem'
+                                paddingBottom:'.5rem',
                             }}
 
                         >
@@ -132,25 +104,47 @@ const Projects = () => {
                                 height: '1.5rem'
                             }}>
                                 <div>
-                                    <span className="block text-900 font-medium mb-3">Crear nuevo proyecto</span>
-                                    {/* <div className="text-900 font-medium text-xl">0</div> */}
+                                    <span className="block font-medium mb-3" style={{
+                                            color: 'white',
+                                            fontWeight: 'bold',
+                                            fontSize: '1.05rem',
+                                        }}>Crear nuevo proyecto</span>
                                 </div>
-                                <div className="flex align-items-center justify-content-center bg-blue-100 border-round" style={{ width: '2.5rem', height: '2.5rem' }}>
+                                <div className="flex align-items-center justify-content-center border-round" style={{ width: '2.5rem', height: '2.5rem' }}>
                                     <i className="pi pi-plus text-green-500"
                                         style={{
                                             fontSize: '1.7rem',
-                                            alignContent: 'center'
+                                            alignContent: 'center',
                                         }} />
                                 </div>
                             </div>
-                        </div>
+                        </Button>
+                        {/* MODAL PARA CREAR NUEVO PROYECTO */}
+                        <Dialog 
+                            visible={displayModal}
+                            onHide={hideDialog}
+                            header="Crear nuevo proyecto"
+                            style={{
+                                width:'50rem'
+                            }}
+                            modal
+                            focusOnShow={false}
+                            contentStyle={{overflow:'auto'}}
+                        >
+                            <CreateNewProject onCancel={hideDialog} onProjectCreated={handleProjectCreated} />
+
+                        </Dialog>
                     </div>
                     <div className='flex flex-wrap' style={{
                         paddingTop: '0.5rem'
                     }}>
 
                     </div>
-                    <UserProjectsTable></UserProjectsTable>
+                    <Toast ref={toast} position='top-right'style={{
+                        paddingTop:'5rem',
+                        backgroundColor:'var(--blue-300);'
+                    }}/>
+                    <UserProjectsTable projects={projects} onDeleteProject={handleDeleteProject}></UserProjectsTable>
                 </div>
             </div>
         </div>

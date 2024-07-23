@@ -33,26 +33,30 @@ const AppTopbar = forwardRef<AppTopbarRef>((props, ref) => {
     return (
         <div className="layout-topbar">
             <Link href="/" className="layout-topbar-logo" style={{
-                width: 'auto',
-                marginRight: '4rem',
-                marginLeft: '-1.75rem',
+                alignItems: 'center',
+                position: 'relative',
+                display: 'flex', // Agregar flexbox
+                justifyContent: 'center', // Centrar horizontalmente
+                alignContent: 'center', // Centrar verticalmente
+                margin:'35%'
+                
             }}>
                 <img src={`/layout/images/logo2-grs-${layoutConfig.colorScheme !== 'light' ? 'white' : 'white'}.svg`} width="50px" height={'35px'} alt="logo" />
                 <span 
                 style={{
                     color: 'white',
                     fontSize: '1.25rem',
-                    width: '2.5rem',
+                    
                 }}>GRS Computación</span>
             </Link>
 
-            <button ref={menubuttonRef} type="button" className="p-link layout-menu-button layout-topbar-button" onClick={onMenuToggle}
+            {/* <button ref={menubuttonRef} type="button" className="p-link layout-menu-button layout-topbar-button" onClick={onMenuToggle}
             style={{
                 color: 'white',
                 padding:'0px 10px 0px 0px'
             }}>
                 <i className="pi pi-bars" />
-            </button>
+            </button> */}
 
             <button ref={topbarmenubuttonRef} type="button" className="p-link layout-topbar-menu-button layout-topbar-button" onClick={showProfileSidebar}>
                 <i className="pi pi-ellipsis-v" />
@@ -65,7 +69,6 @@ const AppTopbar = forwardRef<AppTopbarRef>((props, ref) => {
                     color: 'white'
                 }}>
                     <i className="pi pi-user"
-                    // onClick={() => router.push('/profile')}
                     ></i>
                     <span>Perfil</span>
                 </button>

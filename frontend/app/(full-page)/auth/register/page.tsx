@@ -2,7 +2,7 @@
 'use client';
 import background from '../../../../public/background.png';
 import { useRouter } from 'next/navigation';
-import React, { useContext, useState } from 'react';
+import React, { useContext, useState, useRef } from 'react';
 import { Checkbox } from 'primereact/checkbox';
 import { Button } from 'primereact/button';
 import { Password } from 'primereact/password';
@@ -10,13 +10,44 @@ import { LayoutContext } from '../../../../layout/context/layoutcontext';
 import { InputText } from 'primereact/inputtext';
 import { classNames } from 'primereact/utils';
 import Link from 'next/link';
+import api from '../../../../api';
+import { error } from 'console';
+import { Toast } from 'primereact/toast';
 
 const RegisterPage = () => {
-    const [password, setPassword] = useState('');
+    const [firstName, setFirstName] = useState('');
+    const [lastName, setLastName] = useState('');
+    const [email, setEmail] =useState('');
     const { layoutConfig } = useContext(LayoutContext);
-
     const router = useRouter();
+    const toast = useRef<Toast>(null);
+
     const containerClassName = classNames('surface-ground flex align-items-center justify-content-center min-h-screen min-w-screen overflow-hidden', { 'p-input-filled': layoutConfig.inputStyle === 'filled' });
+
+    //Función para registrar nuevos usuarios
+    const handleRegister =async()=>{
+        const userData= {firstName, lastName, email};
+        try {
+            const response =await api.post('/auth/signup',userData);
+            if (response.status===201) {
+                toast.current?.show({
+                    severity: 'success',
+                    summary: 'Registro exitoso',
+                    detail: 'Se ha enviado un correo con su contraseña para poder iniciar sesión.',
+                    life: 3000
+                })
+
+                setTimeout(()=>{
+                    router.push('/');
+                },3000)
+            }else{
+                console.error('Error al registrar el usuario');
+            }
+        } catch (error) {
+            console.error('Error al enviar el registro', error);
+            
+        }
+    }
 
     return (
         <div className={containerClassName} 
@@ -32,6 +63,7 @@ const RegisterPage = () => {
                 padding: '20px 0px 20px 0px',
                 backgroundColor: '#ffffff',
             }}>
+                <Toast ref={toast} />
                 <img src={`/layout/images/logo-${layoutConfig.colorScheme === 'light' ? 'dark' : 'white'}.svg`} alt="GRS logo" className="mb-2 w-3rem flex-shrink-0" />
                 <div
                     style={{
@@ -75,7 +107,9 @@ const RegisterPage = () => {
                                 border: '1.75px solid #BDBDBD',
                                 borderRadius: '10px',
                                 
-                                }} />
+                                }}
+                            value={firstName} onChange={(e)=> setFirstName(e.target.value)}
+                                />
                             <label id="lbl-names" className="block text-900 text-xl font-medium mb-2"
                                 style={{
                                     fontSize: '15px !important',
@@ -91,7 +125,9 @@ const RegisterPage = () => {
                                 border: '1.75px solid #BDBDBD',
                                 borderRadius: '10px',
                                 
-                                }} />
+                                }}
+                                value={lastName} onChange={(e)=> setLastName(e.target.value)}
+                                />
                             <label htmlFor="email1" className="block text-900 text-xl font-medium mb-2"
                             style={{
                                 fontSize: '15px !important',
@@ -107,7 +143,9 @@ const RegisterPage = () => {
                                 border: '1.75px solid #BDBDBD',
                                 borderRadius: '10px',
                                 
-                                }} />
+                                }} 
+                            value={email} onChange={(e)=> setEmail(e.target.value)}
+                                />
                             <div className="flex align-items-center justify-content-between mb-5 gap-5" 
                             onClick={() => router.push('/')}
                             style={{
@@ -123,7 +161,7 @@ const RegisterPage = () => {
                                     </div>
                                 </Link>
                             </div>
-                            <Button label="Registrarse" className="button-register" onClick={() => router.push('/')}
+                            <Button label="Registrarse" className="button-register" onClick={handleRegister}
                             style={{
                                 border: '1.75px solid #424242',
                                 borderRadius: '10px',

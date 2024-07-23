@@ -31,14 +31,20 @@ const transporter = nodemailer.createTransport({
 });
 
 //Funcion para enviar correo
-function sendEmail(to, subject, emailHtml) {
+async function sendEmail(to, subject, emailHtml) {
   const mailOptions = {
     from: process.env.EMAIL_USER,
     to: to,
     subject: subject,
     html: emailHtml,
   };
-  return transporter.sendMail(mailOptions);
+  try {
+    let info= await transporter.sendMail(mailOptions);
+    console.log('Correo enviado: %s', info.messageId)
+  } catch (error) {
+    console.error('Error al enviar el correo: ',error);
+  }
+  
 }
 
 var userSchema = new mongoose.Schema(
@@ -47,18 +53,15 @@ var userSchema = new mongoose.Schema(
     lastName: { type: String, required: true },
     email: { type: String, required: true, unique: true },
     password: { type: String, required:false },
-    passwordChanges: {
-      count: { type: Number, default: 0 },
-      lastChange: { type: Date, default: null },
-    },
     admin: { type: Boolean, default: false },
+    userRole: { type: mongoose.Schema.Types.ObjectId, ref: "UserRole", required: true, default: 'Gestor del proyecto'},
   },
   {
     timestamps: true,
   }
 );
 
-userSchema.methods.joiValidate = (obj) => {
+userSchema.methods.joiValidate = function(obj) {
   let schema = joi.object({
     firstName: joi.string().required(),
     lastName: joi.string().required(),
@@ -74,14 +77,12 @@ userSchema.methods.joiValidate = (obj) => {
 
 //Middleware para enviar la contraseña al correo del usuario
 userSchema.pre("save", async function (next) {
-  if (this.new) {
+  if (this.isNew) {
     const password = generateRandomPassword();
-    this.password = password();
-    const newPassword = generateRandomPassword(); // Implementa esta función según tus necesidades
+    this.password = await helper.encryptPassword(password); //encripta la contraseña
     // Renderizar plantilla de email de la nueva contraseña
-    const emailHTML = generateEmailTemplate(newPassword);
-    await sendEmail(account.email, "Nueva contraseña", emailHTML);
-    return res.status(200).send({ msg: 'La contraseña ha sido actualizada correctamente' });
+    const emailHTML = generateEmailTemplate(password);
+    await sendEmail(this.email, "Nueva contraseña", emailHTML);
   }
   next();
 });

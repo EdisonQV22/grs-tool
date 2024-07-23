@@ -12,9 +12,14 @@ var memberSchema = new Schema({
         ref:'User',
         required: true 
     },
-    role: {
+    userRole: {
         type:mongoose.Schema.Types.ObjectId,
-        ref:'Role',
+        ref:'UserRole',
+        required: true
+    },
+    projectRole: {
+        type: mongoose.Schema.Types.ObjectId,
+        ref:'ProjectRole',
         required: true
     },
     project: {
@@ -24,16 +29,5 @@ var memberSchema = new Schema({
     },
 }, {timestamps: {createdAt: 'created_at', updatedAt: 'updated_at'}});
 
-collaboratorSchema.methods.joiValidate = (obj) =>{
-    let schema = joi.object({
-        active: joi.boolean().default(true),
-        removed: joi.boolean().default(false),
-        reason: joi.string(),
-        user: joi.string().required(),
-        role: joi.string().required(),
-        project: joi.string().required(),
-    });
-    return schema.validate(obj);
-}
 
 module.exports = mongoose.model('Member', memberSchema);

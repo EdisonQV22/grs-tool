@@ -23,7 +23,7 @@ const content = (
     </div>
 );
 const Reports = () => {
-    
+    const [projectId, setProjectId] = useState('');
     const router = useRouter();
     const [date, setDate] = useState<null | { name: string; code: string }>(null);
     const [dropdownItem, setDropdownItem] = useState<null | { name: string; code: string }>(null);
@@ -55,23 +55,24 @@ const Reports = () => {
         const selectedDate = e.value as Date;
         setEndDate(selectedDate);
     }
-    const handleSubmit = async () => {
+    const handleGeneratePDF = async () => {
         try {
-            const token = getToken()
+            const token = getToken();
             console.log('token:', token)
             if (!token) {
                 throw new Error('Token not found');
             }
-            await api.post('/requirements/create', {
-                projectName,
-                objGeneral,
-                objSpecific,
-                created,
-                endDate,
+            await api.post('/generate-pdf/create', {
+                params: { projectId },
+                responseType: 'blob'
             },
                 {
                     withCredentials: true,
                 });
+
+            const url = window.URL.createObjectURL(new Blob([response.data]));
+            const a = document.createElement('a');
+            a.href = url;
             setShowSuccessMessage(true);
             setTimeout(() => {
                 setShowSuccessMessage(false);
@@ -84,35 +85,27 @@ const Reports = () => {
 
     return (
         <div className="grid">
-            {showSuccessMessage && <Message
-                style={{
-                    border: 'solid #696cff',
-                    borderWidth: '0 0 0 6px',
-                    color: '#696cff',
-                }}
-                severity="success"
-                content={content}
-            />}
-            <div className="col-12" style={{
-                marginLeft: '-10px'
-            }}>
-                <div className="card" style={{
-                    marginTop: '-30px',
-                    marginLeft: '-150px'
-                }}>
-                    <h5 style={{
-                        marginBottom: '10px',
-                        fontSize: '30px',
-                    }}>Informes</h5>
-                    <small id="username-help" style={{
-                        fontStyle: 'italic',
-                        fontSize: '0.9rem',
-                    }}>
+            {showSuccessMessage && (
+                <Message
+                    style={{
+                        border: 'solid #696cff',
+                        borderWidth: '0 0 0 6px',
+                        color: '#696cff',
+                    }}
+                    severity="success"
+                    content={content}
+                />
+            )}
+            <div className="col-12" style={{ marginLeft: '-10px' }}>
+                <div className="card" style={{ marginTop: '-30px', marginLeft: '-150px' }}>
+                    <h5 style={{ marginBottom: '10px', fontSize: '30px' }}>Informes</h5>
+                    <small id="username-help" style={{ fontStyle: 'italic', fontSize: '0.9rem' }}>
                         Gestiona los informes de tus proyectos
                     </small>
                     {/* Crear nuevo proyecto */}
                     <div className="col-12 lg:co-6 xl:col-3">
-                        <div className="card mb-0 cursor-pointer shadow-5"
+                        <div
+                            className="card mb-0 cursor-pointer shadow-5"
                             onClick={() => router.push('/projects/newproject')}
                             style={{
                                 backgroundColor: 'var(--blue-100)',
@@ -120,36 +113,43 @@ const Reports = () => {
                                 justifyContent: 'right',
                                 width: '225px',
                                 display: 'flex',
-                                height:'3rem ',
+                                height: '3rem',
                                 marginLeft: '46rem',
                                 position: 'absolute',
                                 marginTop: '-5rem',
-                                paddingBottom:'2.5rem'
+                                paddingBottom: '2.5rem',
                             }}
-
                         >
-                            <div className="flex align-items-center justify-content-center" style={{
-                                height: '1.5rem'
-                            }}>
+                            <div className="flex align-items-center justify-content-center" style={{ height: '1.5rem' }}>
                                 <div>
                                     <span className="block text-900 font-medium mb-3">Generar nuevo informe</span>
                                 </div>
-                                <div className="flex align-items-center justify-content-center bg-blue-100 border-round" style={{ width: '2.5rem', height: '2.5rem' }}>
-                                    <i className="pi pi-plus text-green-500"
+                                <div
+                                    className="flex align-items-center justify-content-center bg-blue-100 border-round"
+                                    style={{ width: '2.5rem', height: '2.5rem' }}
+                                >
+                                    <i
+                                        className="pi pi-plus text-green-500"
                                         style={{
                                             fontSize: '1.7rem',
-                                            alignContent: 'center'
-                                        }} />
+                                            alignContent: 'center',
+                                        }}
+                                    />
                                 </div>
                             </div>
                         </div>
                     </div>
-                    <div className='flex flex-wrap' style={{
-                        paddingTop: '0.5rem'
-                    }}>
-
-                    </div>
+                    <div className="flex flex-wrap" style={{ paddingTop: '0.5rem' }}></div>
                     {/* <UserProjectsTable></UserProjectsTable> */}
+                    <div>
+                        <input
+                            type="text"
+                            value={projectId}
+                            onChange={(e) => setProjectId(e.target.value)}
+                            placeholder="Ingrese el ID del proyecto"
+                        />
+                        <button onClick={handleGeneratePDF}>Generar PDF</button>
+                    </div>
                 </div>
             </div>
         </div>

@@ -83,7 +83,7 @@ const Requirements = () => {
     }
 
     return (
-        <div className="grid">
+        <div className="grid ">
             {showSuccessMessage && <Message
                 style={{
                     border: 'solid #696cff',

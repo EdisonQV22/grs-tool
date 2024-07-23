@@ -79,7 +79,7 @@ const FormLayoutDemo = () => {
             if (!token) {
                 throw new Error('Token not found');
             }
-            await api.post('/actors/create', {
+            await api.post('/projects/${}', {
                 name: newActorName,
                 description: newActorDescription,
             },

@@ -90,17 +90,6 @@ profileController.forgotPassword = async (req, res) => {
 
     // Actualizar la contraseña en la base de datos
     user.password = hash;
-    //Actualizar contador y fecha de ultimo cambio de contraseña
-    const oneMonthAgo = new Date();
-    oneMonthAgo.setMonth(oneMonthAgo.getMonth() - 1);
-
-    if (user.passwordChanges.lastChange < oneMonthAgo) {
-      user.passwordChanges.count = 1;
-      user.passwordChanges.lastChange = new Date();
-    } else {
-      user.passwordChanges.count += 1;
-      user.passwordChanges.lastChange = new Date();
-    }
     await user.save();
 
     // Generar plantilla de correo y enviar correo

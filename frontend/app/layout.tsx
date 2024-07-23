@@ -5,7 +5,7 @@ import 'primereact/resources/primereact.css';
 import 'primeflex/primeflex.css';
 import 'primeicons/primeicons.css';
 import '../styles/layout/layout.scss';
-import {setToken, getToken, removeToken} from '../utils/helper';
+import {setToken, getToken} from '../utils/helper';
 import { useEffect, useState } from 'react';
 
 interface RootLayoutProps {
@@ -38,13 +38,15 @@ export default function RootLayout({ children }: RootLayoutProps) {
     };
 
     const handleUserActivity =()=>{
-        if(sessionExpired){
+        const path= window.location.pathname;
+        const isPublicRoute= path === '/auth/register' || path === '/auth/recovery-password';
+        if(sessionExpired && !isPublicRoute){
             window.location.href ='/';
         }
     }
     useEffect(()=>{
         setUpSessionTimer();
-        const intervalId =setInterval(checkSession, 1000*60); //se verifica la sesión cada minuto
+        const intervalId =setInterval(checkSession, 1000*60*5); //se verifica la sesión cada minuto
         return ()=> clearInterval(intervalId);
     });
 
@@ -73,5 +75,3 @@ export default function RootLayout({ children }: RootLayoutProps) {
         </html>
     );
 }
-
-

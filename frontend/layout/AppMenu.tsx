@@ -12,7 +12,7 @@ const AppMenu = () => {
         { label: 'Inicio', icon: 'pi pi-fw pi-home', to: '/dashboard' },
         { label: 'Proyectos', icon: 'pi pi-fw pi-folder', to: '/projects' },
         { label: 'Requisitos', icon: 'pi pi-fw pi-pencil', to: '/requirements' },
-        { label: 'Informes', icon: 'pi pi-fw pi-file-edit', to: '/reports' },
+        { label: 'Documentos ERS', icon: 'pi pi-fw pi-file-edit', to: '/documents-ers' },
     ];
 
     return (

@@ -64,7 +64,7 @@ const LoginPage = () => {
             } finally {
                 setIsLoading(false);
             }
-        }, 1000);
+        }, 3000);
     };
     return (
         <div className={containerClassName}
