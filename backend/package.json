@@ -1,7 +1,7 @@
 {
   "name": "backend",
   "version": "1.0.0",
-  "description": "Aplicación para la gestión de requisitos de software",
+  "description": "Aplicación web para la gestión de requisitos de software para la Carrera Computación de la Universidad Técnica Particular de Loja",
   "main": "bin/www",
   "scripts": {
     "dev": "nodemon bin/www",
