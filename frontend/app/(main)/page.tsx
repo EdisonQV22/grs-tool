@@ -12,6 +12,7 @@ import api from '../../api';
 import Cookies from 'js-cookie';
 import useAuth from '../../utils/authContext';
 import { Toast } from 'primereact/toast';
+import { useSearchParams } from 'next/navigation';
 
 const LoginPage = () => {
     const [email, setEmail] = useState(''); // [valor, funcion para actualizar el valor 
@@ -23,6 +24,8 @@ const LoginPage = () => {
     const [user, loading] = useState(true);
     const router = useRouter();
     const toast = useRef<Toast>(null);
+    const searchParams = useSearchParams();
+    const returnUrl = searchParams.get('returnUrl') || '/dashboard';
     const containerClassName = classNames('surface-ground flex align-items-center justify-content-center min-h-screen min-w-screen overflow-hidden', { 'p-input-filled': layoutConfig.inputStyle === 'filled' });
 
     //Inicio de sesión
@@ -39,14 +42,15 @@ const LoginPage = () => {
             return;
         }
         setIsLoading(true);
-        setTimeout(async () => {
             try {
                 const response = await api.post('/auth/login', { email, password });
                 const token = response.data.token;
                 console.log('token:', token);
                 if (token) {
-                    Cookies.set('token', token, { path: '/' });
-                    router.push('/dashboard');
+                        Cookies.set('token', token, { path: '/' });
+                        console.log('Redirigiendo a:', returnUrl);
+                        router.push(returnUrl);
+
                 } else {
                     setErrorMessage('Error: token no recibido');
                     console.log('Token not found');
@@ -64,7 +68,6 @@ const LoginPage = () => {
             } finally {
                 setIsLoading(false);
             }
-        }, 3000);
     };
     return (
         <div className={containerClassName}
@@ -134,7 +137,7 @@ const LoginPage = () => {
 
                                 <input id="password1" value={password} onChange={(e) => setPassword(e.target.value)} placeholder="Ingrese su contraseña"
                                     className='w-full mb-5 p-inputtext p-component p-filled'
-                                    type={showPassword ?'text':'password'}
+                                    type={showPassword ? 'text' : 'password'}
                                     style={{
                                         height: '2.7rem',
                                         marginBottom: '20px !important',
@@ -153,23 +156,24 @@ const LoginPage = () => {
                                         top: '50%',
                                         transform: 'translateY(80%)',
                                         zIndex: '2',
-                                        
+
                                     }}
                                 />
                                 <div className="flex align-items-center justify-content-between mb-5 gap-5"
                                     style={{
                                         marginBottom: '10px !important',
                                     }}>
-
-                                    <a className="font-medium no-underline ml-2 text-right cursor-pointer"
-                                        style={{
-                                            color: '#474747',
-                                            fontSize: '13px !important',
-                                            fontWeight: '500 !important',
-                                            fontFamily: '"Poppins", sans-serif',
-                                        }}>
-                                        ¿Olvidó su contraseña?
-                                    </a>
+                                    <Link href="/auth/recovery-password">
+                                        <div className="font-medium no-underline ml-2 text-right cursor-pointer"
+                                            style={{
+                                                color: '#474747',
+                                                fontSize: '13px !important',
+                                                fontWeight: '500 !important',
+                                                fontFamily: '"Poppins", sans-serif',
+                                            }}>
+                                            ¿Olvidó su contraseña?
+                                        </div>
+                                    </Link>
                                 </div>
                                 <div className="flex align-items-center justify-content-between mb-5 gap-5"
                                     style={{

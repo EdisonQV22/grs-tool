@@ -3,27 +3,41 @@ const Schema = mongoose.Schema;
 
 // Esquema base para todos los requisitos
 const RequirementSchema = new Schema({
-    name: { type: String, required: true },
+    //name: { type: String, required: true },
     description: { type: String, required: true },
     priority: { type: String, enum:['alta', 'media', 'baja'], default:'alta' },
     state: { type: String, enum: ['en revisión', 'validado', 'aprobado', 'rechazado'], default: 'en revisión' },
     projectId: { type: Schema.Types.ObjectId, ref: 'Project', required: true },
     requirementID: { type: String, unique: true},
     type: { type: String, required: true },
-    active:{ type:Boolean, default:true}
+    active:{ type:Boolean, default:true},
+    versionHistory: [{ type: mongoose.Schema.Types.ObjectId, ref: 'RequirementVersion' }]
 }, {
     discriminatorKey: 'type',
     collection: 'requirements',
     timestamps: true,
 });
 
+const counterSchema = new mongoose.Schema({
+    _id: String,
+    sequence_value: Number
+});
+
+const Counter = mongoose.model('Counter', counterSchema);
 // Middleware para asignar el ID a los RF y RFN
-RequirementSchema.pre('save', function(next) {
+RequirementSchema.pre('save', async function(next) {
     if (!this.requirementID) {
-        if (this.type === 'Functional') {
-            this.requirementID = `RF${Date.now().toString().slice(-5)}`;
-        } else if (this.type === 'NonFunctional') {
-            this.requirementID = `RFN${Date.now().toString().slice(-5)}`;
+        try {
+            const prefix = this.type === 'Functional' ? 'RF' : 'RNF';
+            const counter = await Counter.findByIdAndUpdate(
+                prefix,
+                { $inc: { sequence_value: 1 } },
+                { new: true, upsert: true }
+            );
+            const sequenceNumber = counter.sequence_value.toString().padStart(3, '0');
+            this.requirementID = `${prefix}${sequenceNumber}`;
+        } catch (error) {
+            return next(error);
         }
     }
     next();
@@ -34,17 +48,20 @@ const Requirement = mongoose.model('Requirement', RequirementSchema);
 
 // Modelo para requisitos funcionales
 const FunctionalRequirementSchema = new mongoose.Schema({
+    name: { type: String, required: true },
     elicitationTechnique: {
-        name: { type: String, required: true }
+        name: { type: String, required: true },
+        documents: [{ type: String }]
     },
-    actors: [{ type: mongoose.Schema.Types.ObjectId, ref: 'Project.actors' }]
+    actors: [{ type: mongoose.Schema.Types.ObjectId, ref: 'Project.actors' }],
 });
 
 // Modelo para requisitos no funcionales
 const NonFunctionalRequirementSchema = new mongoose.Schema({
     qualityAttribute: {
         name: { type: String, required: true }
-    }
+    },
+    
 });
 
 // Define los modelos discriminatorios

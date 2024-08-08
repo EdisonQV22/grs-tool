@@ -20,31 +20,16 @@ const ProfilePage = () => {
     const [email, setEmail] =useState('');
     const [backupEmail, setBackupEmail] = useState('');
     const [phone, setPhone] = useState('');
-    const [bornDay, setBornDay] = useState<Date | undefined>(undefined);    
+    const [bornDay, setBornDay] = useState<Date | null>(null);   
+    const [newPassword, setNewPassword] = useState('');
+    const [repeatNewPassword, setRepeatNewPassword] = useState(''); 
     const [isButtonDisabled, setIsButtonDisabled]= useState(false);
     const [tooltipMessage, setTooltipMessage] =useState('');
     const toast = useRef<Toast>(null);
-
-    useEffect(() => {
-        checkPasswordChangeLimit();
-    }, []);
-    const checkPasswordChangeLimit = async () => {
-        try {
-            const token = getToken();
-            if (!token) {
-                throw new Error('Token not found');
-            }
-            const response = await api.get('/profile/check-password-change-limit', {
-                withCredentials: true
-            });
-            if (response.data.limitReached) {
-                setIsButtonDisabled(true);
-                setTooltipMessage('Se ha alcanzado el máximo de cambios. El próximo cambio se puede hacer dentro de 30 días.');
-            }
-        } catch (error) {
-            console.error('Error al verificar el límite de cambios de contraseña:', error);
-        }
-    };
+    //Verificar que las contraseñas sean iguales
+    const checkPasswords = useMemo(() => {
+        return newPassword === repeatNewPassword;
+    }, [newPassword, repeatNewPassword]);
 
     //Mensaje de confirmación
     const showToast = () => {
@@ -86,12 +71,13 @@ const ProfilePage = () => {
                 withCredentials: true
             });
                 const userData= response.data;
+                const date= new Date(userData.bornDate);
+                setBornDay(date);
                 setFirstName(userData.firstName);
                 setLastName(userData.lastName);
                 setEmail(userData.email);
-                // setBackupEmail(userData.backupEmail);
-                // setPhone(userData.phone);
-                // setBornDay(userData.bornDay);
+                setBackupEmail(userData.email_2);
+                setPhone(userData.phone);
         } catch (error) {
             console.error('Profile user error:', error);
         }
@@ -105,17 +91,39 @@ const ProfilePage = () => {
     const handleUpdateProfile = async ()=>{
         try {
             const token= getToken();
+
             if (!token) {
                 throw new Error("Token not found");
             }
-            await api.put('profile/update/:id', {
-                backupEmail,
+            if(newPassword || repeatNewPassword){
+                if (!checkPasswords) {
+                    setIsButtonDisabled(true);
+                    setTooltipMessage('Las contraseñas no coinciden');
+                    toast.current?.show({severity:'error',summary:'Error',detail:'Las contraseñas no coinciden'});
+                    return;
+                }else{
+                    console.log('password:',newPassword);
+                    await api.put(`/profile/update-password/`,
+                    {
+                        password: newPassword
+                    },
+                    {
+                        withCredentials:true,
+                    })
+                }
+
+            }
+            
+            await api.put('/profile/update/', {
+                email_2:backupEmail,
                 phone,
-                bornDay
+                bornDate: bornDay,
             },{
                 withCredentials:true,
             });
             showToast();
+            setNewPassword('');
+            setRepeatNewPassword('');
         } catch (error) {
             console.error('Error al actualizar el perfil: ',error);
         }
@@ -258,44 +266,35 @@ const ProfilePage = () => {
                             <Calendar
                                 id="bornday"
                                 value={bornDay}
-                                onChange={(e)=> setBornDay(e.value as Date)} showIcon style={{
-
-                                }} />
+                                onChange={(e)=> setBornDay(e.value as Date)} showIcon />
                         </div>
                         <div className="field col-6 ">
-                            <label htmlFor="password"
+                            <label htmlFor="pass"
                                 style={{
                                     fontWeight: 'bold',
                                     fontSize: '15px',
-                                }}>Contraseña:</label>
+                                }}>Nueva Contraseña:</label>
                             <InputText
                                 type='password'
-                                id="phone"
-                                value='userpassword'
-                                readOnly
+                                value={newPassword}
+                                onChange={(e) => setNewPassword(e.target.value)}
+                                
                             />
                         </div>
-                        <Button label="Generar nueva contraseña"
-                            onClick={handleUpdatePassword}
-                            style={{
-                                border: '0.75px solid #424242',
-                                borderRadius: '10px',
-                                fontSize: '16px',
-                                fontFamily: '"Poppins", sans-serif',
-                                alignItems: 'center',
-                                width: '40%',
-                                height: '2.5rem',
-                                color: '#ffffff ',
-                                backgroundColor: '#000000',
-                                display: 'flex', // Agregar flexbox
-                                justifyContent: 'center', // Centrar horizontalmente
-                                alignContent: 'center', // Centrar verticalmente
-                                margin: 'auto' // Centrar respecto a su contenedor padre
-                            }
-                            } />
+                        <div className="field col-6 ">
+                            <label htmlFor=""
+                                style={{
+                                    fontWeight: 'bold',
+                                    fontSize: '15px',
+                                }}>Repetir Nueva Contraseña:</label>
+                            <InputText
+                                type='password'
+                                onChange={(e) => setRepeatNewPassword(e.target.value)}
+                            />
+                        </div>
+                        
                         <Button label="Actualizar perfil"
                             onClick={handleUpdateProfile}
-                            disabled={isButtonDisabled}
                             title={tooltipMessage}
                             style={{
                                 border: '0.75px solid #424242',

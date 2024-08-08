@@ -15,6 +15,10 @@ var memberSchema = new Schema({
     userRole: {
         type:mongoose.Schema.Types.ObjectId,
         ref:'UserRole',
+    },
+    project: {
+        type:mongoose.Schema.Types.ObjectId,
+        ref:'Project',
         required: true
     },
     projectRole: {
@@ -22,11 +26,11 @@ var memberSchema = new Schema({
         ref:'ProjectRole',
         required: true
     },
-    project: {
-        type:mongoose.Schema.Types.ObjectId,
-        ref:'Project',
-        required: true
-    },
+    invitationStatus:{
+        type: String,
+        enum: ['pending', 'accepted', 'rejected'],
+        default: 'pending'
+    }
 }, {timestamps: {createdAt: 'created_at', updatedAt: 'updated_at'}});
 
 

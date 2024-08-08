@@ -21,7 +21,7 @@ app.use(cors(
     
     }
 ));
-
+app.use('/uploads', express.static(path.join(__dirname, 'uploads')));
 // Routes
 let route = process.env.NODE_ENV === 'development' || process.env.NODE_ENV === 'test' ? '' : '/grs';
 
@@ -31,8 +31,10 @@ app.use(route + '/api/v1/users', require('./routes/user.routes'));
 app.use(route + '/api/v1/auth', require('./routes/auth.routes'));
 app.use(route + '/api/v1/roles', require('./routes/role.routes'));
 app.use(route + '/api/v1/profile', require('./routes/profile.routes'));
-app.use(route + '/api/v1/project-roles', require('./routes/projecRole.routes'));
+app.use(route + '/api/v1/project-roles', require('./routes/projectRole.routes'));
 app.use(route + '/api/v1/members', require('./routes/member.routes'));
+app.use(route + '/api/v1/invitations', require('./routes/invitation.routes'));
+app.use(route + '/api/v1/reports', require('./routes/report.routes'));
 
 app.use((req, res, next) => {
     next(errors.NotFound());

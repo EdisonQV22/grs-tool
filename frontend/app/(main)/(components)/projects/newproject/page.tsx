@@ -50,7 +50,7 @@ const CreateNewProject: React.FC<CreateNewProjectProps> = ({ onCancel, onProject
     }
 
     const handleSubmit = async () => {
-        if(!projectName || !objGeneral || !objSpecific){
+        if(!projectName || !objGeneral || !objSpecific || !created || !endDate){
             setErrorMessage('Este campo es obligatorio');
             return;
         }
@@ -173,7 +173,20 @@ const CreateNewProject: React.FC<CreateNewProjectProps> = ({ onCancel, onProject
                                 style={{
                                     fontWeight: 'bold',
                                     fontSize: '15px',
-                                }}>Fecha inicio:</label>
+                                }}>Fecha inicio:<sup style={{
+                                    color: 'red'
+                                }}>*</sup>{errorMessage && (
+                                    <div 
+                                    style={{ 
+                                        color: 'red',
+                                        fontWeight:'normal', 
+                                        display:'inline-flex',
+                                        position:'relative',
+                                        marginLeft:'10px',
+                                        }}>
+                                        {errorMessage}
+                                    </div>
+                                )}</label>
                             <Calendar
                                 id="buttondisplay"
                                 locale='es'
@@ -189,7 +202,20 @@ const CreateNewProject: React.FC<CreateNewProjectProps> = ({ onCancel, onProject
                                 style={{
                                     fontWeight: 'bold',
                                     fontSize: '15px',
-                                }}>Fecha fin:</label>
+                                }}>Fecha fin:<sup style={{
+                                    color: 'red'
+                                }}>*</sup>{errorMessage && (
+                                    <div 
+                                    style={{ 
+                                        color: 'red',
+                                        fontWeight:'normal', 
+                                        display:'inline-flex',
+                                        position:'relative',
+                                        marginLeft:'10px',
+                                        }}>
+                                        {errorMessage}
+                                    </div>
+                                )}</label>
                             <Calendar
                                 id="buttondisplay"
                                 locale='es'

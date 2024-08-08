@@ -1,7 +1,7 @@
 'use client';
 import background from '../../../../public/background.png';
 import { useRouter } from 'next/navigation';
-import React, { useEffect, useContext, useState } from 'react';
+import React, { useEffect, useContext, useState, useRef } from 'react';
 import { Button } from 'primereact/button';
 import { Password } from 'primereact/password';
 import { LayoutContext } from '../../../../layout/context/layoutcontext';
@@ -14,6 +14,8 @@ import api from '../../../../api';
 import Cookies from 'js-cookie';
 import path from 'path';
 import useAuth from '../../../../utils/authContext';
+import { Toast } from 'primereact/toast';
+
 
 const RecoveryPasswordPage = () => {
     const [email, setEmail] = useState(''); // [valor, funcion para actualizar el valor 
@@ -21,10 +23,11 @@ const RecoveryPasswordPage = () => {
     const [errorMessage, setErrorMessage] = useState('');
     const [successMessage, setSuccessMessage] = useState('');
     const { layoutConfig } = useContext(LayoutContext);
-    const [ isLoading, setIsLoading] = useState(false);
+    const [isLoading, setIsLoading] = useState(false);
     const [user, loading] = useState(true);
+    const toast = useRef<Toast>(null);
     const router = useRouter();
-    
+
     addLocale('es', {
         firstDayOfWeek: 1,
         dayNames: ['domingo', 'lunes', 'martes', 'miércoles', 'jueves', 'viernes', 'sábado'],
@@ -34,7 +37,7 @@ const RecoveryPasswordPage = () => {
         monthNamesShort: ['ene', 'feb', 'mar', 'abr', 'may', 'jun', 'jul', 'ago', 'sep', 'oct', 'nov', 'dic'],
     });
     locale('es');
-    const translateFeedback = (password:any) => {
+    const translateFeedback = (password: any) => {
         if (password.length < 6) {
             return "Muy débil";
         } else if (password.length < 8) {
@@ -55,22 +58,33 @@ const RecoveryPasswordPage = () => {
         setIsLoading(true);
         setErrorMessage('');
         setSuccessMessage('');
-        
+        if (!email) {
+            setErrorMessage('Este campo es obligatorio');
+            setIsLoading(false);
+            return;
+        }
         try {
-            const response = await api.post('/profile/recovery-password/', { email});
-            if (response.status===200) {
+            const response = await api.post('/profile/recovery-password/', { email });
+            if (response.status === 200) {
                 setSuccessMessage('Se ha enviado un correo con la nueva contraseña')
-                setTimeout(()=>{
+                setTimeout(() => {
                     router.push('/')
-                },2500); //se redirige después de 2,5 seg a la pagina del login
-            }else{
+                }, 2500); //se redirige después de 2,5 seg a la pagina del login
+            } else {
                 setErrorMessage('Error: no se pudo enviar el correo');
             }
-            
-        } catch (error) {
-            setErrorMessage('Error: no se pudo enviar el correo al usuario');
-            console.error('Login error:', error);
-        }finally{
+
+        } catch (error: any) {
+            if (error.response && error.response.status === 404) {
+                if (toast.current) {
+                    toast.current.show({ severity: 'error', summary: '¡Error!', detail: `El correo ingresado no es válido o no existe`, life: 3000 });
+                }
+            } else {
+                console.error('Login error:', error);
+                setErrorMessage('Ocurrió un error inesperado. Por favor, inténtalo de nuevo.');
+            }
+
+        } finally {
             setIsLoading(false);
         }
     };
@@ -111,77 +125,91 @@ const RecoveryPasswordPage = () => {
                                 }}>Ingresa tu correo electrónico</span>
                         </div>
                         <form onSubmit={handleSubmit}>
-                        <div>
-                            <label htmlFor="email1" className="block text-900 text-xl font-medium mb-2"
-                                style={{
-                                    fontSize: '15px !important',
-                                    fontWeight: '500 !important',
-                                    fontFamily: '"Poppins", sans-serif'
-                                }}>
-                                Correo electrónico
-                            </label>
-                            <InputText value={email} type="text" placeholder="Ingrese su correo electrónico" className="w-full md:w-25rem mb-5"
-                                style={{
-                                    padding: '0.8rem',
-                                    marginBottom: '20px !important',
-                                    border: '1.75px solid #BDBDBD',
-                                    borderRadius: '10px',
-
-                                }}
-                                onChange={(e) =>setEmail(e.target.value)}/>
-                                {errorMessage && <div className="text-red-600 mb-4">{errorMessage}</div>}
-                                {successMessage && <div className="text-green-600 mb-4">{successMessage}</div>}
-                            <div className="flex align-items-center justify-content-between mb-5 gap-5"
-                                style={{
-                                    marginBottom: '10px !important',
-                                }}>
-
-                                <a className="font-medium no-underline ml-2 text-right cursor-pointer"
+                            <div>
+                                <label htmlFor="email1" className="block text-900 text-xl font-medium mb-2"
                                     style={{
-                                        color: '#474747',
-                                        fontSize: '13px !important',
+                                        fontSize: '15px !important',
                                         fontWeight: '500 !important',
-                                        fontFamily: '"Poppins", sans-serif',
+                                        fontFamily: '"Poppins", sans-serif'
                                     }}>
-                                    No tienes una cuenta? Regístrate
-                                </a>
-                            </div>
-                            <div className="flex align-items-center justify-content-between mb-5 gap-5"
-                                style={{
-                                    marginBottom: '20px !important',
-                                }}>
-                                <Link href="/auth/register">
-                                    <div className="font-medium no-underline ml-2 text-right cursor-pointer" 
-                                    style={{ 
-                                        color: '#424242',
-                                        fontSize: '13px' }}>
-                                        Ya tienes una cuenta?, Inicia Sesión
-                                    </div>
-                                </Link>
-                            </div>
-                            <Button label={isLoading? '':' Generar nueva contraseña'}className="button-login" onClick={handleSubmit}
-                            disabled={isLoading}
-                                style={{
-                                    border: '1.75px solid #424242',
-                                    borderRadius: '10px',
-                                    fontSize: '18px',
-                                    fontFamily: '"Poppins", sans-serif',
-                                    alignItems: 'center',
-                                    width: '80%',
-                                    height: '2.7rem',
-                                    color: '#ffffff ',
-                                    backgroundColor: '#000000',
-                                    display: 'flex', // Agregar flexbox
-                                    justifyContent: 'center', // Centrar horizontalmente
-                                    alignContent: 'center', // Centrar verticalmente
-                                    margin: 'auto' // Centrar respecto a su contenedor padre
-                                }}>
-                                    {isLoading && <i className='pi pi-spin pi-spinner'
+                                    Correo electrónico
+                                    {errorMessage && (
+                                        <div
+                                            style={{
+                                                color: 'red',
+                                                fontWeight: 'normal',
+                                                display: 'inline-flex',
+                                                position: 'relative',
+                                                marginLeft: '10px',
+                                            }}>
+                                            {errorMessage}
+                                        </div>
+                                    )}
+                                </label>
+                                <InputText value={email} type="text" placeholder="Ingrese su correo electrónico" className="w-full md:w-25rem mb-5"
                                     style={{
-                                        fontSize:'1.5rem'
-                                    }}></i>}
+                                        padding: '0.8rem',
+                                        marginBottom: '20px !important',
+                                        border: '1.75px solid #BDBDBD',
+                                        borderRadius: '10px',
+
+                                    }}
+                                    onChange={(e) => setEmail(e.target.value)} />
+                                {successMessage && <div className="text-green-600 mb-4">{successMessage}</div>}
+                                <Toast ref={toast} position='top-center' />
+                                <div className="flex align-items-center justify-content-between mb-5 gap-5"
+                                    style={{
+                                        marginBottom: '10px !important',
+                                    }}>
+                                    <Link href="/auth/register">
+                                    <div className="font-medium no-underline ml-2 text-right cursor-pointer"
+                                        style={{
+                                            color: '#474747',
+                                            fontSize: '13px !important',
+                                            fontWeight: '500 !important',
+                                            fontFamily: '"Poppins", sans-serif',
+                                        }}>
+                                        No tienes una cuenta? Regístrate
+                                    </div>
+                                    </Link>
+                                </div>
+                                <div className="flex align-items-center justify-content-between mb-5 gap-5"
+                                    style={{
+                                        marginBottom: '20px !important',
+                                    }}>
+                                    <Link href="/">
+                                        <div className="font-medium no-underline ml-2 text-right cursor-pointer"
+                                            style={{
+                                                color: '#424242',
+                                                fontSize: '13px'
+                                            }}>
+                                            Ya tienes una cuenta?, Inicia Sesión
+                                        </div>
+                                    </Link>
+                                </div>
+                                <Button label={isLoading ? '' : ' Generar nueva contraseña'} className="button-login" onClick={handleSubmit}
+                                    disabled={isLoading}
+                                    style={{
+                                        border: '1.75px solid #424242',
+                                        borderRadius: '10px',
+                                        fontSize: '18px',
+                                        fontFamily: '"Poppins", sans-serif',
+                                        alignItems: 'center',
+                                        width: '80%',
+                                        height: '2.7rem',
+                                        color: '#ffffff ',
+                                        backgroundColor: '#000000',
+                                        display: 'flex', // Agregar flexbox
+                                        justifyContent: 'center', // Centrar horizontalmente
+                                        alignContent: 'center', // Centrar verticalmente
+                                        margin: 'auto' // Centrar respecto a su contenedor padre
+                                    }}>
+                                    {isLoading && <i className='pi pi-spin pi-spinner'
+                                        style={{
+                                            fontSize: '1.5rem'
+                                        }}></i>}
                                 </Button>
-                        </div>
+                            </div>
                         </form>
                     </div>
                 </div>

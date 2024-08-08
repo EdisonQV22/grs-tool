@@ -1,6 +1,7 @@
 const mongoose = require('mongoose');
+const Schema = mongoose.Schema;
 
-var actorSchema = new mongoose.Schema({
+var actorSchema = new Schema({
     name: {type: String, required: true},
     description: {type: String, required: true}
 })
@@ -12,6 +13,10 @@ var projectSchema = new mongoose.Schema({
     endDate: {type:Date},
     user : {type: mongoose.Schema.Types.ObjectId, ref: 'User', required:true},
     actors: [actorSchema],
+    projectRoles: [{
+        type: Schema.Types.ObjectId,
+        ref: 'ProjectRole'
+      }],
     requirements: [{type: mongoose.Schema.Types.ObjectId, ref: 'Requirement'}],
     active: {type: Boolean, default:true }
 });

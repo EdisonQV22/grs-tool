@@ -1,6 +1,5 @@
-// useAuth.js
-import { useState, useEffect } from 'react';
-import api from '../api'; // Importa tu cliente HTTP o API
+import { useState, useEffect } from "react";
+import api from "../api";
 
 const useAuth = () => {
   const [user, setUser] = useState(null);
@@ -9,10 +8,9 @@ const useAuth = () => {
   useEffect(() => {
     const fetchUser = async () => {
       try {
-        // Hacer una llamada a tu endpoint para verificar si el usuario está autenticado
-        const response = await api.get('/auth/profile',
-        {
-            withCredentials: true
+        //Verificar que el usuario este autenticado
+        const response = await api.get("/auth/profile", {
+          withCredentials: true,
         });
         setUser(response.data.user);
       } catch (error) {

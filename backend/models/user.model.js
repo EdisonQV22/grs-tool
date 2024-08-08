@@ -1,5 +1,4 @@
 "use strict";
-
 const mongoose = require("mongoose");
 const joi = require("joi");
 const nodemailer = require("nodemailer");
@@ -40,7 +39,7 @@ async function sendEmail(to, subject, emailHtml) {
   };
   try {
     let info= await transporter.sendMail(mailOptions);
-    console.log('Correo enviado: %s', info.messageId)
+    console.log('Correoooo enviado: %s', info.messageId)
   } catch (error) {
     console.error('Error al enviar el correo: ',error);
   }
@@ -53,8 +52,11 @@ var userSchema = new mongoose.Schema(
     lastName: { type: String, required: true },
     email: { type: String, required: true, unique: true },
     password: { type: String, required:false },
+    email_2: {type:String, required: false},
+    phone: {type:String, required: false},
+    bornDate: {type: Date, required: false},
     admin: { type: Boolean, default: false },
-    userRole: { type: mongoose.Schema.Types.ObjectId, ref: "UserRole", required: true, default: 'Gestor del proyecto'},
+    userRole: { type: mongoose.Schema.Types.ObjectId, ref: "UserRole", required: false, default: null},
   },
   {
     timestamps: true,
@@ -70,6 +72,13 @@ userSchema.methods.joiValidate = function(obj) {
       .email()
       .required()
       .regex(/^[a-z0-9._%+-]+\@(unl.edu.ec)$/),
+    email2:joi
+    .string()
+    .email()
+    .required()
+    .regex(/^[a-z0-9._%+-]+\@(unl.edu.ec)$/),
+    phone: joi.string(),
+    bornDate: joi.string,
     admin: joi.boolean().default(false),
   });
   return schema.validate(obj);

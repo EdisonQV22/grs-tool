@@ -1,4 +1,5 @@
 const Project = require('../models/project.model');
+const ProjectRole = require('../models/projectRole.model');
 const Requirement = require('../models/requirement.model');
 const ProjectController = {};
 
@@ -44,6 +45,24 @@ ProjectController.getProject = async (req, res) => {
         });
     }
 };
+
+//Crear roles de proyecto
+const allowedRoles = ['Validador', 'Analista de negocios', 'Gerente de proyecto'];
+// Función para crear roles predeterminados
+const createDefaultProjectRoles = async (projectId) => {
+  try {
+    const defaultRoles = allowedRoles.map(role => ({
+      name: role,
+      description: '',
+      projectId: projectId
+    }));
+
+    const createdRoles = await ProjectRole.insertMany(defaultRoles);
+    return createdRoles;
+  } catch (error) {
+    throw new Error('Error al crear roles predeterminados: ' + error.message);
+  }
+};
 //Metodo para crear un nuevo proyecto
 ProjectController.createProject = async (req, res) => {
     try {
@@ -58,10 +77,16 @@ ProjectController.createProject = async (req, res) => {
             actors: actors || [],
             requirements: requirements || []
         });
-        await project.save();
+        const savedProject = await project.save();
+        //Crear roles predeterminados para el proyecto
+        await createDefaultProjectRoles(savedProject._id);
+        const populatedProject = await Project.findById(savedProject._id).populate({
+            path: 'projectRoles',
+            model: 'ProjectRole'
+        }).exec();
         res.json({
-            'status': 'Project saved',
-            'project': project
+            status: 'Project saved',
+            project: populatedProject
         });
     } catch (error) {
         res.status(500).json({
@@ -71,6 +96,29 @@ ProjectController.createProject = async (req, res) => {
     }
     
 };
+
+//Obtener un proyecto con sus roles de proyecto
+ProjectController.getProjectWithRoles = async (req, res) => {
+    try {
+      const { projectId } = req.params;
+      const project = await Project.findById(projectId).populate('projectRoles').exec();
+  
+      if (!project) {
+        return res.status(404).json({ message: 'Proyecto no encontrado' });
+      }
+  
+      // Obtener los roles del proyecto
+      const projectRoles = await ProjectRole.find({ projectId: projectId });
+  
+      res.status(200).json({ 
+        project,
+        projectRoles
+      });
+    } catch (error) {
+      res.status(500).json({ message: 'Error al obtener el proyecto', error });
+      console.log('Error al obtener el proyecto:', error);
+    }
+  };
 
 //Metodo para actualizar un proyecto
 ProjectController.updateProject = async (req, res) => {

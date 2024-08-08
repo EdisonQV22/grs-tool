@@ -70,7 +70,7 @@ const Reports = () => {
                     withCredentials: true,
                 });
 
-            const url = window.URL.createObjectURL(new Blob([response.data]));
+            const url = window.URL.createObjectURL(new Blob([Response.data]));
             const a = document.createElement('a');
             a.href = url;
             setShowSuccessMessage(true);
@@ -141,14 +141,14 @@ const Reports = () => {
                     </div>
                     <div className="flex flex-wrap" style={{ paddingTop: '0.5rem' }}></div>
                     {/* <UserProjectsTable></UserProjectsTable> */}
-                    <div>
+                    <div className='field'>
                         <input
                             type="text"
                             value={projectId}
                             onChange={(e) => setProjectId(e.target.value)}
-                            placeholder="Ingrese el ID del proyecto"
+                            placeholder="Ingrese el nombre del proyecto"
                         />
-                        <button onClick={handleGeneratePDF}>Generar PDF</button>
+                        <Button onClick={handleGeneratePDF}>Generar Documento ERS</Button>
                     </div>
                 </div>
             </div>

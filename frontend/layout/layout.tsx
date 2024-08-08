@@ -108,7 +108,13 @@ const Layout = ({ children }: ChildContainerProps) => {
   };
 
   useMountEffect(() => {
-    setRipple(layoutConfig.ripple);
+    if (setRipple) {
+      setRipple(true);
+      setRipple(layoutConfig.ripple);
+    } else {
+      console.error("setRipple is undefined");
+    }
+    
   });
 
   useEffect(() => {
@@ -144,6 +150,7 @@ const Layout = ({ children }: ChildContainerProps) => {
 
   return (
     <React.Fragment>
+      
       <div className={containerClass}>
         <AppTopbar ref={topbarRef} />
         <div ref={sidebarRef} className="layout-sidebar">

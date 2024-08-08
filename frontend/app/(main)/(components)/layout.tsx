@@ -6,13 +6,13 @@ interface AppLayoutProps {
 }
 
 export const metadata: Metadata = {
-    title: 'GRS Computación',
+    title: 'ReqManagement',
     description: 'Herramienta para la gestión de requisitos de software',
     robots: { index: false, follow: false },
     viewport: { initialScale: 1, width: 'device-width' },
     openGraph: {
         type: 'website',
-        title: 'GRS Computación',
+        title: 'ReqManagement',
         url: '',
         description: 'Herramienta para la gestión de requisitos de sotware',
         images: [''],

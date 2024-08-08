@@ -1,5 +1,22 @@
-const ProjectController = require('../controllers/project.controller');
-
+const Project = require('../models/project.model');
+const ReportController = {};
+//Metodo para obtener un proyecto por su ID
+ReportController.getAllReports = async (req, res) => {
+  try {
+      const project = await Project.findById(req.params.id).populate('requirements');
+      if (!project) {
+          return res.status(404).json({
+              'error': 'Proyecto no encontrado'
+          });
+      } else {
+          return res.json(project);
+      }
+  } catch (error) {
+      res.status(500).json({
+          message: 'Error al obtener el proyecto'
+      });
+  }
+};
 
 const getProjectData = async (projectId) => {
     // Reemplaza esto con la llamada real al controlador
@@ -28,3 +45,5 @@ const getProjectData = async (projectId) => {
     return ['Requisito No Funcional 1', 'Requisito No Funcional 2'];
   };
   
+
+  module.exports = ReportController;

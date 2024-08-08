@@ -29,18 +29,22 @@ schema
 
 //Crear usuario
 AuthController.signUp = async (req, res) => {
-  const { firstName, lastName, email, userRole} = req.body;
+  const { firstName, lastName, email} = req.body;
   try {
-    let role= await UserRole.findOne({name: 'Gestor del proyecto'});
-    if(userRole === 'Admin'){
-      role = await UserRole. findOne({name: 'Admin'});
+    const existingUser = await User.findOne({ email });
+    if (existingUser) {
+      return res.status(400).json({ msg: "El correo electrónico ya está en uso" });
     }
+    let role= await UserRole.findOne({name: 'gestor del proyecto'});
     //Creación del nuevo usuario
     const user = new User({
       firstName,
       lastName,
       email,
-      userRole: userRole._id
+      userRole: role,
+      email_2: '',
+      phone: '',
+      bornDate:''
     });
 
     await user.save();
@@ -123,5 +127,22 @@ AuthController.profile = async (req, res) => {
     updatedAt: userFound.updatedAt,
   });
 };
+
+//Verificar email
+AuthController.checkEmailExists = async (req, res) => {
+  const { email } = req.body;
+  try {
+    const user = await User.findOne({ email });
+    if (user) {
+      return res.status(200).json({ exists: true });
+    } else {
+      return res.status(200).json({ exists: false });
+    }
+  } catch (error) {
+    console.error(error);
+    return res.status(500).json({ msg: "Error al verificar el correo electrónico" });
+  }
+};
+
 
 module.exports = AuthController;

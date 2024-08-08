@@ -15,9 +15,12 @@ const AddActors: React.FC<AddActorsProps> = ({ projectId, onCancel, onActorCreat
     const [actorName, setActorName] = useState('');
     const [actorDescription, setActorDescription] = useState('');
     const [actors, setActors] = useState<{ name: string, description: string }[]>([]);
-
+    const [errorMessage, setErrorMessage] = useState('');
     const handleAddActor = async () => {
         try {
+            if (!actorName || !actorDescription) {
+                setErrorMessage('Campo obligatorio.');
+            }
             const token = getToken();
             if (!token) {
                 throw new Error('Token not found');
@@ -42,7 +45,7 @@ const AddActors: React.FC<AddActorsProps> = ({ projectId, onCancel, onActorCreat
 
     return (
         <div className="col-6" style={{
-            width: '20rem',
+            width: '21rem',
             marginBottom: '-30px'
         }}>
             <div className='card'>
@@ -51,7 +54,20 @@ const AddActors: React.FC<AddActorsProps> = ({ projectId, onCancel, onActorCreat
                         <label htmlFor="actorName" style={{
                                 fontWeight: 'bold',
                                 fontSize: '16px',
-                            }}>Nombre del Actor:</label>
+                            }}>Nombre del Actor:{errorMessage && (
+                                <div
+                                    style={{
+                                        color: 'red',
+                                        fontWeight: 'bold',
+                                        fontSize: '11px',
+                                        display: 'inline-flex',
+                                        position: 'relative',
+                                        marginLeft: '10px',
+                                    }}>
+                                    {errorMessage}
+                                </div>
+                            )}
+                            </label>
                         <InputText
                             id="actorName"
                             type="text"
@@ -64,7 +80,20 @@ const AddActors: React.FC<AddActorsProps> = ({ projectId, onCancel, onActorCreat
                         style={{
                             fontWeight: 'bold',
                             fontSize: '16px',
-                        }}>Descripción:</label>
+                        }}>Descripción:{errorMessage && (
+                            <div
+                                style={{
+                                    color: 'red',
+                                    fontWeight: 'bold',
+                                    fontSize: '11px',
+                                    display: 'inline-flex',
+                                    position: 'relative',
+                                    marginLeft: '10px',
+                                }}>
+                                {errorMessage}
+                            </div>
+                        )}
+                        </label>
                         <InputTextarea
                             id="actorDescription"
                             rows={3}

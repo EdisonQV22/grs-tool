@@ -26,11 +26,11 @@ const createUserDefault = async () => {
         if(user.length === 0){
             const newUser = new User({
                 // firstName: process.env.DEFAULT_USER_FIRST_NAME,
-                firstName: "admin",
+                firstName: "Edison",
                 // lastName: process.env.DEFAULT_USER_LAST_NAME,
-                lastName: "admin",
+                lastName: "QV",
                 // email: process.env.DEFAULT_USER_EMAIL,
-                email: "admin_grs@unl.edu.ec",
+                email: "edinson.quizhpe@unl.edu.ec",
                 // password: await helper.encryptPassword(process.env.DEFAULT_USER_PASSWORD),
                 password: await helper.encryptPassword("admin123"),
                 admin: true

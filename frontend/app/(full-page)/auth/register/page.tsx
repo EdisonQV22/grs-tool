@@ -3,9 +3,7 @@
 import background from '../../../../public/background.png';
 import { useRouter } from 'next/navigation';
 import React, { useContext, useState, useRef } from 'react';
-import { Checkbox } from 'primereact/checkbox';
 import { Button } from 'primereact/button';
-import { Password } from 'primereact/password';
 import { LayoutContext } from '../../../../layout/context/layoutcontext';
 import { InputText } from 'primereact/inputtext';
 import { classNames } from 'primereact/utils';
@@ -18,15 +16,63 @@ const RegisterPage = () => {
     const [firstName, setFirstName] = useState('');
     const [lastName, setLastName] = useState('');
     const [email, setEmail] =useState('');
+    const [isValidEmail, setIsValidEmail] = useState(true);
     const { layoutConfig } = useContext(LayoutContext);
     const router = useRouter();
     const toast = useRef<Toast>(null);
+    const [errorMessage, setErrorMessage] = useState('');
+    const [successMessage, setSuccessMessage] = useState('');
 
     const containerClassName = classNames('surface-ground flex align-items-center justify-content-center min-h-screen min-w-screen overflow-hidden', { 'p-input-filled': layoutConfig.inputStyle === 'filled' });
 
+    //Validar correo electrónico
+    const validateEmail = (email: string) => {
+        const re = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+        return re.test(String(email).toLowerCase());
+    }
+    //Cambio de correo electrónico
+    const handleEmailChange = (e: { target: { value: any; }; }) => {
+        const emailValue = e.target.value;
+        setEmail(emailValue);
+        setIsValidEmail(validateEmail(emailValue));
+    }
+
     //Función para registrar nuevos usuarios
     const handleRegister =async()=>{
+        //Comprobar campos obligatorios
+        setErrorMessage('');
+        setSuccessMessage('');
+        if(!firstName || !lastName || !email){
+            setErrorMessage('Este campo es obligatorio');
+            return;
+        }
+        if(!isValidEmail){
+            toast.current?.show({
+                severity: 'info',
+                summary: 'Correo inválido',
+                detail: 'Por favor ingrese un correo válido',
+                life: 3000
+            })
+            return;
+        }
+        try {
+            const emailCheck = await api.post('/auth/check-email', {email});
+            if (emailCheck.data.exists) {
+                toast.current?.show({
+                    severity: 'warn',
+                    summary: 'Aviso',
+                    detail: 'El correo electrónico ingresado ya esta registrado.',
+                    life: 3000
+                })
+                return;
+            }
+        } catch (error) {
+            console.error('Error al verificar el correo', error);
+            return;
+        }
+
         const userData= {firstName, lastName, email};
+
         try {
             const response =await api.post('/auth/signup',userData);
             if (response.status===201) {
@@ -35,7 +81,7 @@ const RegisterPage = () => {
                     summary: 'Registro exitoso',
                     detail: 'Se ha enviado un correo con su contraseña para poder iniciar sesión.',
                     life: 3000
-                })
+                });
 
                 setTimeout(()=>{
                     router.push('/');
@@ -50,7 +96,7 @@ const RegisterPage = () => {
     }
 
     return (
-        <div className={containerClassName} 
+        <div className={containerClassName}
         style={{
             backgroundImage: `url(${background.src})`,
             backgroundSize: 'cover',
@@ -98,7 +144,20 @@ const RegisterPage = () => {
                                     fontWeight: '500 !important',
                                     fontFamily: '"Poppins", sans-serif'
                                 }}>
-                                    Nombres 
+                                    Nombres
+                                    {errorMessage && (
+                                        <div
+                                            style={{
+                                                color: 'red',
+                                                fontWeight: 'bold',
+                                                fontSize: '12px',
+                                                display: 'inline-flex',
+                                                position: 'relative',
+                                                marginLeft: '10px',
+                                            }}>
+                                            {errorMessage}
+                                        </div>
+                                    )}
                             </label>
                             <InputText id="names" type="text" placeholder="Ingrese sus nombres" className="w-full md:w-25rem mb-5" 
                             style={{ 
@@ -116,7 +175,20 @@ const RegisterPage = () => {
                                     fontWeight: '500 !important',
                                     fontFamily: '"Poppins", sans-serif'
                                 }}>
-                                    Apellidos 
+                                    Apellidos
+                                    {errorMessage && (
+                                        <div
+                                            style={{
+                                                color: 'red',
+                                                fontWeight: 'bold',
+                                                fontSize: '12px',
+                                                display: 'inline-flex',
+                                                position: 'relative',
+                                                marginLeft: '10px',
+                                            }}>
+                                            {errorMessage}
+                                        </div>
+                                    )} 
                             </label>
                             <InputText id="names" type="text" placeholder="Ingrese sus apellidos" className="w-full md:w-25rem mb-5" 
                             style={{ 
@@ -135,8 +207,21 @@ const RegisterPage = () => {
                                 fontFamily: '"Poppins", sans-serif'
                             }}>
                                 Correo electrónico
+                                {errorMessage && (
+                                        <div
+                                            style={{
+                                                color: 'red',
+                                                fontWeight: 'bold',
+                                                fontSize: '12px',
+                                                display: 'inline-flex',
+                                                position: 'relative',
+                                                marginLeft: '10px',
+                                            }}>
+                                            {errorMessage}
+                                        </div>
+                                    )}
                             </label>
-                            <InputText id="email1" type="text" placeholder="Ingrese su correo electrónico" className="w-full md:w-25rem mb-5" 
+                            <InputText id="email1" type="text" placeholder="Ingrese su correo electrónico" className={classNames('w-full md:w-25rem mb-5', { 'p-invalid': !isValidEmail })} 
                             style={{ 
                                 padding: '0.8rem',
                                 marginBottom:'20px !important', 
@@ -144,7 +229,7 @@ const RegisterPage = () => {
                                 borderRadius: '10px',
                                 
                                 }} 
-                            value={email} onChange={(e)=> setEmail(e.target.value)}
+                            value={email} onChange={handleEmailChange}
                                 />
                             <div className="flex align-items-center justify-content-between mb-5 gap-5" 
                             onClick={() => router.push('/')}
