@@ -28,15 +28,18 @@ const AppTopbar = forwardRef<AppTopbarRef>((props, ref) => {
         try {
             const token = getToken();
             if (!token) {
+                console.log('No existe token');
                 throw new Error('Token not found');
             }
             const response = await api.get('/users/user-profile', {
                 withCredentials: true
             });
+            console.log('probbando solicitud: ',response);
             const userData = response.data;
             const date = new Date(userData.bornDate);
             setUserName(`${userData.firstName} ${userData.lastName}`);
         } catch (error) {
+            console.log('error en apptobar')
             console.error('Profile user error:', error);
         }
     };

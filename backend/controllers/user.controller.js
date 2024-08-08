@@ -47,16 +47,16 @@ userController.searchUser = async (req, res) => {
 //Obtener perfil de usuario
 userController.getProfile = async (req, res) => {
     try {
+        console.log('estoy en get profile');
         const userId = req.user.id; // Obtener el ID del usuario desde el token decodificado
         const user = await User.findById(userId).select('-password'); // Excluir el campo de contraseña por seguridad
-
         if (!user) {
             return res.status(404).json({ msg: 'Usuario no encontrado' });
         }
-
         res.json(user);
         
     } catch (err) {
+        console.log('EROR EN GET PROFILE');
         console.error('Error al obtener el perfil del usuario:', err);
         res.status(500).json({ msg: 'Error al obtener el perfil del usuario' });
     }

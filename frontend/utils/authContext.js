@@ -14,6 +14,7 @@ const useAuth = () => {
         });
         setUser(response.data.user);
       } catch (error) {
+        console.log('estoy aqui en auhcontext');
         // Si hay un error o el usuario no está autenticado, establecer user en null
         setUser(null);
       } finally {
