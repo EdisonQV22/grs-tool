@@ -22,10 +22,6 @@ jobs:
       run: npm install
       working-directory: ./backend # Cambia esto si tus dependencias están en otra carpeta
 
-    - name: Build project
-      run: npm run build
-      working-directory: ./backend # Cambia esto si tu script de build está en otra carpeta
-
     - name: Deploy to Azure
       uses: azure/webapps-deploy@v2
       with:
