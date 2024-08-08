@@ -8,6 +8,7 @@ import { useRouter, useSearchParams } from "next/navigation";
 import { useEffect, useState } from "react";
 import { Button } from "primereact/button";
 import { Tooltip } from 'primereact/tooltip';
+import {Tag} from 'primereact/tag';
 
 interface Requirement {
     id: string;
@@ -18,6 +19,7 @@ interface Requirement {
     requirementID: string;
     elicitationTechnique: {
         name: string;
+        documents?: string[];
     };
     qualityAttribute: { name: string };
     observation: string;
@@ -57,6 +59,15 @@ const historyVersions = () => {
     useEffect(() => {
         fecthVersions();
     }, [requirementID]);
+
+    const renderDocuments = (documents: string[] | undefined) => {
+        return documents?.map((doc, index) => (
+            <a href={doc} key={index} target="_blank" rel="noopener noreferrer" style={{ marginRight: '10px' }}>
+                <i className="pi pi-file-pdf" style={{ fontSize: '1.5em', marginRight: '5px' }}></i>
+                
+            </a>
+        ));
+    };
     return (
 
         <div className="card" style={{
@@ -99,7 +110,7 @@ const historyVersions = () => {
                         ></i>
                     </div>
             {currentRequirement && (
-                <Card className='shadow-4'title={`Versión Actual V.${currentRequirement.versionHistory.length + 1}`}>
+                <Card className='shadow-4'title={`Versión Actual v0.${currentRequirement.versionHistory.length + 1}`}>
                     <div>
                         <p><strong>ID:</strong> {currentRequirement.requirementID}</p>
                         {currentRequirement.type === 'Functional' && (
@@ -116,6 +127,9 @@ const historyVersions = () => {
                         )}
                         {currentRequirement.observation && (
                             <p><strong>Observación:</strong> {currentRequirement.observation}</p>)}
+                        {currentRequirement.elicitationTechnique.documents && (
+                            <div><strong>Documento de elicitación:</strong> {renderDocuments(currentRequirement.elicitationTechnique.documents)}</div>
+                        )}
                     </div>
                 </Card>
             )}
@@ -132,6 +146,10 @@ const historyVersions = () => {
                 <Column field="data.qualityAttribute.name" header="Atributo de calidad" />
                 )}
                 <Column field="observation" header="Observación" />
+                {/* <Column
+                    header="Documentos"
+                    body={(rowData) => renderDocuments(rowData.elicitationTechnique.documents)}
+                /> */}
 
             </DataTable>
         </div>

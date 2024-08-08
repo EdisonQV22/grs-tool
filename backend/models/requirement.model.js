@@ -4,11 +4,11 @@ const Schema = mongoose.Schema;
 // Esquema base para todos los requisitos
 const RequirementSchema = new Schema({
     //name: { type: String, required: true },
-    description: { type: String, required: true },
+    description: { type: String, required: true, unique:false },
     priority: { type: String, enum:['alta', 'media', 'baja'], default:'alta' },
     state: { type: String, enum: ['en revisión', 'validado', 'aprobado', 'rechazado'], default: 'en revisión' },
     projectId: { type: Schema.Types.ObjectId, ref: 'Project', required: true },
-    requirementID: { type: String, unique: true},
+    requirementID: { type: String},
     type: { type: String, required: true },
     active:{ type:Boolean, default:true},
     versionHistory: [{ type: mongoose.Schema.Types.ObjectId, ref: 'RequirementVersion' }]
@@ -19,8 +19,18 @@ const RequirementSchema = new Schema({
 });
 
 const counterSchema = new mongoose.Schema({
-    _id: String,
-    sequence_value: Number
+    _id: {type:String, required:true},
+    sequence_value: {type:Number, required:true},
+    projectId: {
+        type: Schema.Types.ObjectId,
+        ref: 'Project',
+        required: true
+    },
+    type: {
+        type: String,
+        enum: ['Functional', 'NonFunctional'],
+        required: true
+    }
 });
 
 const Counter = mongoose.model('Counter', counterSchema);
@@ -29,11 +39,13 @@ RequirementSchema.pre('save', async function(next) {
     if (!this.requirementID) {
         try {
             const prefix = this.type === 'Functional' ? 'RF' : 'RNF';
+            const counterId= `${this.projectId}_${prefix}`;
             const counter = await Counter.findByIdAndUpdate(
-                prefix,
+                counterId,
                 { $inc: { sequence_value: 1 } },
-                { new: true, upsert: true }
-            );
+                { new: true, upsert: true}
+            ).exec();
+
             const sequenceNumber = counter.sequence_value.toString().padStart(3, '0');
             this.requirementID = `${prefix}${sequenceNumber}`;
         } catch (error) {
@@ -42,6 +54,22 @@ RequirementSchema.pre('save', async function(next) {
     }
     next();
 });
+
+const initializeCounter = async (projectId, type) => {
+    const prefix = type === 'Functional' ? 'RF' : 'RNF';
+    const counterId = `${projectId}_${prefix}`;
+
+    const counter = await Counter.findById(counterId);
+    if (!counter) {
+        await new Counter({
+            _id: counterId,
+            sequence_value: 0,
+            projectId: projectId,
+            type: type
+        }).save();
+    }
+};
+
 
 // Modelo base para todos los requisitos
 const Requirement = mongoose.model('Requirement', RequirementSchema);
@@ -110,5 +138,6 @@ RequirementSchema.methods.joiValidate = (obj) => {
 module.exports = {
     Requirement,
     FunctionalRequirement,
-    NonFunctionalRequirement
+    NonFunctionalRequirement,
+    initializeCounter
 };

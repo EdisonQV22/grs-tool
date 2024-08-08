@@ -56,6 +56,16 @@ a {
     gap: 10px;
 }
 
+.separator-text {
+    width: 100%;
+  text-align: center;
+  background-color: #f0f0f0; /* Opcional, para añadir un fondo al div */
+  padding: 10px;
+  box-sizing: border-box; /* Asegura que el padding no afecte al ancho total */
+  border-top: 1px solid #ccc; /* Opcional, para mostrar la línea de separación */
+  border-bottom: 1px solid #ccc;
+  }
+
 .requirement-row {
     display: contents;
 }
@@ -72,4 +82,16 @@ a {
     padding: 10px;
     border: 1px solid #ddd;
     background-color: #fff;
+}
+
+.custom-file-upload .p-button{
+    width: 10rem;
+    background-color: var(--green-100);
+    color: white;
+    border: none;
+    padding: 10px;
+    border-radius: 5px;
+    font-size: 0.9rem;
+    cursor: pointer;
+    text-align: center;
 }

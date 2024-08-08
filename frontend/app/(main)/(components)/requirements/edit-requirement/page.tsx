@@ -87,7 +87,6 @@ const EditRequirement = () => {
     const searchParams = useSearchParams();
     const requirementID = searchParams.get('id');
     const projectId = searchParams.get('projectId');
-    console.log(requirementID, projectId);
     const toast = useRef<Toast>(null);
     const fetchActors = async () => {
         try {
@@ -133,7 +132,7 @@ const EditRequirement = () => {
         }
     }, [selectedActor, action, context]);
 
-
+    //FUNCION PARA OBTENER UN REQUISITO POR ID
     const createActor = async () => {
         try {
             const token = getToken();
@@ -856,13 +855,14 @@ const EditRequirement = () => {
                     </div>
                     <div className={`previsualizacion-content ${showInfo ? 'blur' : ''}`}>
                         <div className="card p-fluid shadow-5">
-                            <h4 style={{ fontSize: '16px', fontWeight: 'bold', justifyContent: 'center', textAlign: 'center' }}>
-                                Historia de usuario sugerida
-                            </h4>
+
                             {selectedType?.code === 'F' && (
                                 <>
+                                    <h4 style={{ fontSize: '16px', fontWeight: 'bold', justifyContent: 'center', textAlign: 'center' }}>
+                                        Historia de usuario sugerida
+                                    </h4>
                                     <div className="field" style={{ color: 'var(--primary-color-text);', backgroundColor: 'var(--blue-700)', fontWeight: 'bold', borderRight: 'none' }}>
-                                    <div className="flex-container"
+                                        <div className="flex-container"
                                             style={{
                                                 display: 'flex',
                                                 alignItems: 'center',
@@ -893,7 +893,7 @@ const EditRequirement = () => {
                                                     }}
                                                 />
                                             </div>
-                                            
+
                                         </div>
                                         <div className="flex-container" style={{
                                             display: 'flex', alignItems: 'center', borderTopColor: 'white', borderTopWidth: '2px', borderTopStyle: 'solid',

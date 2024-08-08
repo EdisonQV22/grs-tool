@@ -1,6 +1,7 @@
 const Project = require('../models/project.model');
 const ProjectRole = require('../models/projectRole.model');
 const Requirement = require('../models/requirement.model');
+const {initializeCounter} = require('../models/requirement.model');
 const ProjectController = {};
 
 //Metodo para obtener todos los proyectos - admin
@@ -79,6 +80,8 @@ ProjectController.createProject = async (req, res) => {
         });
         const savedProject = await project.save();
         //Crear roles predeterminados para el proyecto
+        await initializeCounter(project._id, 'Functional');
+        await initializeCounter(project._id, 'NonFunctional');
         await createDefaultProjectRoles(savedProject._id);
         const populatedProject = await Project.findById(savedProject._id).populate({
             path: 'projectRoles',

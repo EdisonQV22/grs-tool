@@ -19,7 +19,7 @@ interface Project {
     created: Date,
     endDate: Date
 }
-interface elicitationTechnique{
+interface elicitationTechnique {
     name: string;
 }
 interface Requirement {
@@ -297,30 +297,29 @@ const Requirements = () => {
             <Dialog header="Detalles del Requisito" visible={isModalVisible} style={{ width: '50vw' }} onHide={handleCloseModal}>
                 {selectedRequirement && (
                     <div className="requirement-details-table">
-                        
-                        <div className='requirement-row'> 
-                        <div className="requirement-label">ID:</div>
+
+                        <div className='requirement-row'>
+                            <div className="requirement-label">ID:</div>
                             <div className="requirement-value">{selectedRequirement.requirementID}</div>
                         </div>
-                        
-                        
+
                         {selectedRequirement.type === 'Functional' && (
-                        <div className="requirement-row">
-                            <div className="requirement-label">Técnica de elicitación:</div>
-                            <div className="requirement-value">{selectedRequirement.elicitationTechnique.name || ''}</div>
-                        </div>
+                            <div className="requirement-row">
+                                <div className="requirement-label">Técnica de elicitación:</div>
+                                <div className="requirement-value">{selectedRequirement.elicitationTechnique.name || ''}</div>
+                            </div>
                         )}
                         {selectedRequirement.type === 'NonFunctional' && (
                             <div className="requirement-row">
-                            <div className="requirement-label">Atributo de calidad/Categoría:</div>
-                            <div className="requirement-value">{selectedRequirement.qualityAttribute.name}</div>
-                        </div>
+                                <div className="requirement-label">Atributo de calidad/Categoría:</div>
+                                <div className="requirement-value">{selectedRequirement.qualityAttribute.name}</div>
+                            </div>
                         )}
                         {selectedRequirement.type === 'Functional' && (
-                        <div className="requirement-row">
-                            <div className="requirement-label">Nombre del requisito:</div>
-                            <div className="requirement-value">{selectedRequirement.name}</div>
-                        </div>
+                            <div className="requirement-row">
+                                <div className="requirement-label">Nombre del requisito:</div>
+                                <div className="requirement-value">{selectedRequirement.name}</div>
+                            </div>
                         )}
                         <div className="requirement-row">
                             <div className="requirement-label">Descripción:</div>
@@ -330,6 +329,38 @@ const Requirements = () => {
                             <div className="requirement-label">Prioridad:</div>
                             <div className="requirement-value">{selectedRequirement.priority || ''}</div>
                         </div>
+                        {/*aqui va el texto separador */}
+                        
+                        {/* <div className='requirement-row'>
+                            <div className="requirement-label">ID:</div>
+                            <div className="requirement-value">{selectedRequirement.requirementID}</div>
+                        </div>
+                        {selectedRequirement.type === 'Functional' && (
+                            <div className="requirement-row">
+                                <div className="requirement-label">Técnica de elicitación:</div>
+                                <div className="requirement-value">{selectedRequirement.elicitationTechnique.name || ''}</div>
+                            </div>
+                        )}
+                        {selectedRequirement.type === 'NonFunctional' && (
+                            <div className="requirement-row">
+                                <div className="requirement-label">Atributo de calidad/Categoría:</div>
+                                <div className="requirement-value">{selectedRequirement.qualityAttribute.name}</div>
+                            </div>
+                        )}
+                        {selectedRequirement.type === 'Functional' && (
+                            <div className="requirement-row">
+                                <div className="requirement-label">Nombre del requisito:</div>
+                                <div className="requirement-value">{selectedRequirement.name}</div>
+                            </div>
+                        )}
+                        <div className="requirement-row">
+                            <div className="requirement-label">Descripción:</div>
+                            <div className="requirement-value">{selectedRequirement.description || ''}</div>
+                        </div>
+                        <div className="requirement-row">
+                            <div className="requirement-label">Prioridad:</div>
+                            <div className="requirement-value">{selectedRequirement.priority || ''}</div>
+                        </div> */}
                     </div>
                 )}
             </Dialog>

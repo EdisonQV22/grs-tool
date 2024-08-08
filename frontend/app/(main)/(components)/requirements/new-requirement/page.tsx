@@ -12,6 +12,8 @@ import { useRouter, useSearchParams } from 'next/navigation';
 import { Tooltip } from 'primereact/tooltip';
 import { Toast } from 'primereact/toast';
 import { FileUpload } from 'primereact/fileupload';
+import CustomFileUpload from './upload-archive';
+
 
 interface Actor {
     id: string,
@@ -30,6 +32,7 @@ interface Type {
 
 interface Technique {
     name: string;
+    documents?: File[];
 }
 interface Attribute {
     name: string;
@@ -85,6 +88,7 @@ const FormLayoutDemo = () => {
     const [newActorDescription, setNewActorDescription] = useState('');
     const [showCreateActorModal, setShowCreateActorModal] = useState(false);
     const [errorMessage, setErrorMessage] = useState('');
+    const [selectedFiles, setSelectedFiles] = useState<File[]>([]);
     const searchParams = useSearchParams();
     const projectId = searchParams.get('id');
     const toast = useRef<Toast>(null);
@@ -152,6 +156,22 @@ const FormLayoutDemo = () => {
             console.error('Create actor error:', error);
         }
     }
+    const [selectedFile, setSelectedFile] = useState<File | null>(null);
+    const handleFileChange = (file: File | null) => {
+        setSelectedFile(file);
+        setSelectedTechnique(prev => ({ ...prev, documents: file ? [file] : [] }));
+    };
+
+
+    //selecionar tecnica
+    const handleSelectedTechnique = (e: any) => {
+        const technique = e.value;
+        if (!technique.documents) {
+            technique.documents = [];
+        }
+        setSelectedTechnique(technique);
+    }
+
     //Funcion para crear un nuevo requisito
     const handleSubmit = async () => {
         try {
@@ -160,23 +180,46 @@ const FormLayoutDemo = () => {
             if (!token) {
                 throw new Error('Token not found');
             }
+            if (!projectId) {
+                console.log('no existe el id del proyecto');
+                return;
+            }
             if (selectedType?.code === 'F') {
-                if (!action || !descriptionRF || !selectedPriority || !selectedTechnique || !selectedActor) {
+
+                console.log('selectedTechnique.documents:', selectedTechnique?.documents);
+                console.log('Lengtht: ', selectedTechnique?.documents?.length);
+                if (selectedTechnique?.documents?.length === 0) {
+                    console.log('no se ha seleccionado ningun documento');
+                    toast.current?.show({ severity: 'warn', summary: '', detail: 'No se seleccionó ningun documento', life: 4000 });
+                    return;
+                }
+                if (!action || !descriptionRF || !selectedPriority || !selectedTechnique || !selectedActor || !selectedTechnique.name) {
                     setErrorMessage('Este campo es obligatorio');
                     return;
                 }
-                await api.post('/requirements/create', {
-                    name: action,
-                    description: descriptionRF,
-                    priority: selectedPriority?.code,
-                    projectId,
-                    type: "Functional",
-                    elicitationTechnique: selectedTechnique ? { name: selectedTechnique.name } : null,//enviar nombre de la tecnica
-                    actors: selectedActor ? [selectedActor.id] : []  //enviar id del actor
-                },
-                    {
-                        withCredentials: true,
-                    });
+                console.log('projectId:', projectId);
+                const formData = new FormData();
+                formData.append('name', action);
+                formData.append('description', descriptionRF);
+                formData.append('priority', selectedPriority?.code);
+                formData.append('projectId', projectId);
+                formData.append('type', 'Functional');
+                formData.append('elicitationTechnique[name]', selectedTechnique.name);
+                //formData.append('actors', JSON.stringify([selectedActor.id]));
+                if (selectedFile) {
+                    console.log('selectedFile:', selectedFile);
+                    formData.append('documents', selectedFile);
+                } else {
+                    console.log('No se ha seleccccionado ningun documento');
+                    return;
+                }
+                await api.post('/requirements/create', formData, {
+                    headers: {
+                        'Content-Type': 'multipart/form-data'
+                    },
+                    withCredentials: true,
+                });
+
             } else if (selectedType?.code === 'NF') {
                 if (!descriptionRNF || !selectedPriority || !selectedAttribute) {
                     setErrorMessage('Este campo es obligatorio');
@@ -353,11 +396,13 @@ const FormLayoutDemo = () => {
                                 <Dropdown
                                     id="type"
                                     value={selectedTechnique}
-                                    onChange={(e) => setSelectedTechnique(e.value)}
+                                    onChange={handleSelectedTechnique}
+                                    // onChange={(e) => setSelectedTechnique(e.value)}
                                     options={elicitationTechnique}
                                     optionLabel="name"
                                     placeholder="Seleccionar técnica"></Dropdown>
                             </div>
+                            {selectedTechnique &&(
                             <div className='field'>
                                 <label htmlFor="type">Documento de elicitación: <sup style={{
                                     color: 'red'
@@ -372,9 +417,11 @@ const FormLayoutDemo = () => {
                                         }}>
                                         {errorMessage}
                                     </div>
-                                )} </label>
-                                <FileUpload name="demo[]" maxFileSize={10000000}></FileUpload>
+                                )} </label>  
+                                 <CustomFileUpload onFileChange={handleFileChange} />
+                                 
                             </div>
+                            )}
                             <div className="field"
                                 onMouseEnter={() => setShowInfo('actor')}
                                 onMouseLeave={() => setShowInfo(null)}
@@ -872,13 +919,14 @@ const FormLayoutDemo = () => {
                     </div>
                     <div className={`previsualizacion-content ${showInfo ? 'blur' : ''}`}>
                         <div className="card p-fluid shadow-5">
-                            <h4 style={{ fontSize: '16px', fontWeight: 'bold', justifyContent: 'center', textAlign: 'center' }}>
-                                Historia de usuario sugerida
-                            </h4>
+                            
                             {selectedType?.code === 'F' && (
                                 <>
+                                <h4 style={{ fontSize: '16px', fontWeight: 'bold', justifyContent: 'center', textAlign: 'center' }}>
+                                Historia de usuario sugerida
+                            </h4>
                                     <div className="field" style={{ color: 'var(--primary-color-text);', backgroundColor: 'var(--blue-700)', fontWeight: 'bold', borderRight: 'none' }}>
-                                    <div className="flex-container"
+                                        <div className="flex-container"
                                             style={{
                                                 display: 'flex',
                                                 alignItems: 'center',
@@ -909,7 +957,7 @@ const FormLayoutDemo = () => {
                                                     }}
                                                 />
                                             </div>
-                                            
+
                                         </div>
 
                                         <div className="flex-container" style={{ display: 'flex', alignItems: 'center', borderTopColor: 'white', borderTopWidth: '2px', borderTopStyle: 'solid' }}>

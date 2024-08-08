@@ -320,7 +320,10 @@ RequirementController.getRequirementVersions = async (req, res) => {
     const resolvedVersions = await Promise.all(versions);
     res.status(200).json({
       message: "Versiones del requisito obtenidas con éxito",
-      versions: resolvedVersions,
+      versions: resolvedVersions.map(version =>({
+        ...version.toObject(),
+        documents: versions.documents || []
+      })),
     });
   } catch (error) {
     res.status(500).json({

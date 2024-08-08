@@ -1,6 +1,8 @@
 const mongoose= require('mongoose');
 const User = require('./models/user.model');
 const UserRole = require('./models/userRole.model');
+const Project = require('./models/project.model');
+const {initializeCounter} = require('./models/requirement.model');
 const helper = require('./lib/helper');
 
 const connectDB = async (uri) => {
@@ -76,6 +78,20 @@ const createRolesDefault = async () => {
     }
 }   
 
+// Inicialización de contadores para proyectos existentes
+const initializeProjectCounters = async () => {
+    try {
+        const projects = await Project.find();
+        for (const project of projects) {
+            await initializeCounter(project._id, 'Functional');
+            await initializeCounter(project._id, 'NonFunctional');
+        }
+        console.log('Contadores inicializados correctamente');
+    } catch (error) {
+        console.error('Error inicializando contadores:', error);
+    }
+}
+
 //Inicializacion de la base de datos
 const initDB = async () => {
     let uri;
@@ -87,6 +103,7 @@ const initDB = async () => {
     await connectDB(uri);
     await createUserDefault();
     await createRolesDefault();
+    await initializeProjectCounters();
 }
 
 initDB();
