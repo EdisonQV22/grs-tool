@@ -45,9 +45,13 @@ const LoginPage = () => {
         try {
             const response = await api.post('/auth/login', { email, password }, { withCredentials: true });
             console.log('Respuesta del login:', response);
+            const token = response.data.token;
+            if(token){
+                Cookies.set('token', token, { path: '/' });
             console.log('Redirigiendo a:', returnUrl);
             router.push(returnUrl);
-            // const token = response.data.token;
+            }
+            
             // console.log('token:', token);
             // if (token) {
             //         Cookies.set('token', token, { path: '/' });

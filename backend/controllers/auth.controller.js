@@ -88,7 +88,7 @@ AuthController.login = async (req, res) => {
       httpOnly: true,
       secure: true, // Solo para HTTPS
       sameSite: 'None', // Permitir el envío de cookies entre diferentes sitios
-      domain: 'vercel.app' // Configura el dominio adecuado
+      domain: '.vercel.app' // Configura el dominio adecuado
   });
     res.json({
       id: userFound._id,
