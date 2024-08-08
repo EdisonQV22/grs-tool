@@ -70,9 +70,8 @@ const Reports = () => {
                     withCredentials: true,
                 });
 
-            const url = window.URL.createObjectURL(new Blob([Response.data]));
+           
             const a = document.createElement('a');
-            a.href = url;
             setShowSuccessMessage(true);
             setTimeout(() => {
                 setShowSuccessMessage(false);

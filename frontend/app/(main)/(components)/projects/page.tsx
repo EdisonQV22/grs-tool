@@ -7,7 +7,7 @@ import api from '../../../../api';
 import { on } from 'events';
 import { getToken } from '../../../../utils/helper';
 import UserProjectsTable from './all/userProjects';
-import CreateNewProject from './newproject/page';
+import CreateNewProject from './newproject/createproject';
 import { Dialog } from 'primereact/dialog';
 import { Toast } from 'primereact/toast';
 interface DropdownItem {

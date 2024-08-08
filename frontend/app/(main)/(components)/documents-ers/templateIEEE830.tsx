@@ -29,23 +29,23 @@ const styles = StyleSheet.create({
 });
 
 
-const TemplateIEEE830 = ({projectData}) => (
+const TemplateIEEE830 = () => (
     <Document>
         <Page size="A4" style={styles.page}>
             <Text style={styles.title}>
                 Documento de Especificación de Requisitos de Software
             </Text>
             <Text style={styles.sectionTitle}>
-                Nombre del Proyecto: {projectData.name}
+                {/* Nombre del Proyecto: {projectData.name} */}
             </Text>
-            {projectData.requirements.map((requirement, index) => (
+            {/* {projectData.requirements.map((requirement, index) => (
         <View key={index}>
           <Text style={styles.sectionTitle}>
             {index + 1}. {requirement.title}
           </Text>
           <Text style={styles.text}>{requirement.description}</Text>
         </View>
-      ))}
+      ))} */}
         </Page>
     </Document>
 );

@@ -3,7 +3,7 @@ import React, { useState, useEffect, useMemo, useRef } from 'react';
 import api from '../../../../../api';
 import { getToken } from '../../../../../utils/helper';
 import { useRouter, useSearchParams } from 'next/navigation';
-import AddActors from '../actors/page';
+import ActorsPage from '../actors/actorspage';
 import { Fieldset } from 'primereact/fieldset';
 import { Tooltip } from 'primereact/tooltip';
 import { Tag } from 'primereact/tag';
@@ -283,7 +283,7 @@ const UserProject = () => {
                             focusOnShow={false}
                             contentStyle={{ overflow: 'auto' }}
                         >
-                            <AddActors projectId={project._id} onCancel={hideDialog} onActorCreated={handleActorCreated} />
+                            <ActorsPage projectId={project._id} onCancel={hideDialog} onActorCreated={handleActorCreated} />
 
                         </Dialog>
                     </div>

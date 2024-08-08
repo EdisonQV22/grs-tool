@@ -11,7 +11,7 @@ interface AddActorsProps {
     onCancel: () => void; //Para cancelar y cerrar el modal
     onActorCreated: () => void; //Para indicar que se ha creado el actor correctamente
 }
-const AddActors: React.FC<AddActorsProps> = ({ projectId, onCancel, onActorCreated }) => {
+const ActorsPage: React.FC<AddActorsProps> = ({ projectId, onCancel, onActorCreated }) => {
     const [actorName, setActorName] = useState('');
     const [actorDescription, setActorDescription] = useState('');
     const [actors, setActors] = useState<{ name: string, description: string }[]>([]);
@@ -126,4 +126,4 @@ const AddActors: React.FC<AddActorsProps> = ({ projectId, onCancel, onActorCreat
     );
 };
 
-export default AddActors;
+export default ActorsPage;
