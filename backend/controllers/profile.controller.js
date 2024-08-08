@@ -166,8 +166,6 @@ profileController.testEmail = async (req, res) => {
   }
 };
 
-//Obtener perfil de usuario
-profileController.getUser = async (req, res) => {};
 
 //Comprobar limite de cambios de contraseña
 profileController.checkPasswordChangeLimit = async (req, res) => {
