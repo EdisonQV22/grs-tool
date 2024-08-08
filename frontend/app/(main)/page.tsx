@@ -42,32 +42,35 @@ const LoginPage = () => {
             return;
         }
         setIsLoading(true);
-            try {
-                const response = await api.post('/auth/login', { email, password }, {withCredentials: true});
-                // const token = response.data.token;
-                // console.log('token:', token);
-                // if (token) {
-                //         Cookies.set('token', token, { path: '/' });
-                //         console.log('Redirigiendo a:', returnUrl);
-                //         router.push(returnUrl);
+        try {
+            const response = await api.post('/auth/login', { email, password }, { withCredentials: true });
+            console.log('Respuesta del login:', response);
+            console.log('Redirigiendo a:', returnUrl);
+            router.push(returnUrl);
+            // const token = response.data.token;
+            // console.log('token:', token);
+            // if (token) {
+            //         Cookies.set('token', token, { path: '/' });
+            //         console.log('Redirigiendo a:', returnUrl);
+            //         router.push(returnUrl);
 
-                // } else {
-                //     setErrorMessage('Error: token no recibido');
-                //     console.log('Token not found');
-                // }
+            // } else {
+            //     setErrorMessage('Error: token no recibido');
+            //     console.log('Token not found');
+            // }
 
-            } catch (error) {
-                setErrorMessage('Error: revise sus credenciales');
-                toast.current?.show({
-                    severity: 'error',
-                    summary: 'Credenciales incorrectas',
-                    detail: 'El correo o contraseña ingresados son incorrectos',
-                    life: 3000
-                })
-                console.error('Login error:', error);
-            } finally {
-                setIsLoading(false);
-            }
+        } catch (error) {
+            setErrorMessage('Error: revise sus credenciales');
+            toast.current?.show({
+                severity: 'error',
+                summary: 'Credenciales incorrectas',
+                detail: 'El correo o contraseña ingresados son incorrectos',
+                life: 3000
+            })
+            console.error('Login error:', error);
+        } finally {
+            setIsLoading(false);
+        }
     };
     return (
         <div className={containerClassName}
