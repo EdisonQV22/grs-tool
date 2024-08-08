@@ -20,9 +20,11 @@ ProjectController.getProjects = async (req, res) => {
 //Metodo para obtener todos los proyectos del usuario
 ProjectController.getProjectsByUser = async (req, res) => {
     try {
+        console.log('si estoy aqui');
         const projects = await Project.find({ user: req.user.id }).populate('requirements');
         res.json(projects);
     } catch (error) {
+        console.log('si estoy aca');
         res.status(500).json({
             message: 'Error al obtener proyectos del usuario'
         });
