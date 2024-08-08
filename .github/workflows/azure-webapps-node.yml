@@ -44,7 +44,7 @@ jobs:
       - name: Build Backend
         run: |
           cd backend
-          npm run build
+          npm run start
 
       - name: Deploy Backend to Azure
         uses: azure/webapps-deploy@v2
