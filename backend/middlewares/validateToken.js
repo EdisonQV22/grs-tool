@@ -3,6 +3,7 @@ const jwt = require('jsonwebtoken');
 const authRequired = (req, res, next) => {
     const { token } = req.cookies || req.headers['authorization'];
     if (!token){
+        console.log('token no encontrado');
         return res.status(401).json({ msg: 'No autorizado' });
     }
     jwt.verify(token, process.env.TOKEN_SECRET, (err, user) => {
