@@ -1,0 +1,64 @@
+const app = require('../index');
+const debug = require('debug')('proyect:server');
+const http = require('http');
+const process = require('process');
+
+
+const port = getPort();
+app.set('port', port);
+ 
+const server = http.createServer(app);
+
+server.listen(port);
+server.on('error', handleError);
+server.on('listening', handleListening);
+
+/**
+ * Get port from environment and normalize it.
+ * @returns {number|string|false} - Normalized port number, named pipe, or false.
+ */
+function getPort() {
+  const defaultPort = process.env.NODE_ENV === 'test' ? '4001' : '4000';
+  return normalizePort(process.env.PORT || defaultPort);
+}
+
+/**
+ * Normalize a port into a number, string, or false.
+ * @param {string} val - The port value to normalize.
+ * @returns {number|string|false} - Normalized port number, named pipe, or false.
+ */
+function normalizePort(val) {
+  const port = parseInt(val, 10);
+  if (isNaN(port)) return val; // named pipe
+  if (port >= 0) return port; // port number
+  return false;
+}
+
+/**
+ * Event listener for HTTP server "error" event.
+ * @param {Error} error - The error object.
+ */
+function handleError(error) {
+  if (error.syscall !== 'listen') throw error;
+
+  const bind = typeof port === 'string' ? 'Pipe ' + port : 'Port ' + port;
+  switch (error.code) {
+    case 'EACCES':
+      console.error(`${bind} requires elevated privileges`);
+      process.exit(1);
+      break;
+    case 'EADDRINUSE':
+      console.error(`${bind} is already in use`);
+      process.exit(1);
+      break;
+    default:
+      throw error;
+  }
+}
+
+function handleListening() {
+  const addr = server.address();
+  const bind = typeof addr === 'string' ? 'pipe ' + addr : 'port ' + addr.port;
+  debug(`Listening on ${bind}`);
+  console.log(`|| Server running on port = ${port} in ${process.env.NODE_ENV} environment ||`);
+}
