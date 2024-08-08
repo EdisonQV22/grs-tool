@@ -1,0 +1,34 @@
+name: Deploy to Azure
+
+on:
+  push:
+    branches:
+      - main # Ejecutar el flujo de trabajo en cada push a la rama `main`
+
+jobs:
+  build-and-deploy:
+    runs-on: ubuntu-latest
+
+    steps:
+    - name: Checkout code
+      uses: actions/checkout@v3
+
+    - name: Set up Node.js
+      uses: actions/setup-node@v3
+      with:
+        node-version: '20' # La versión de Node.js que estás utilizando
+
+    - name: Install dependencies
+      run: npm install
+      working-directory: ./backend # Cambia esto si tus dependencias están en otra carpeta
+
+    - name: Build project
+      run: npm run build
+      working-directory: ./backend # Cambia esto si tu script de build está en otra carpeta
+
+    - name: Deploy to Azure
+      uses: azure/webapps-deploy@v2
+      with:
+        app-name: ers-cc-tool # Nombre de tu aplicación en Azure
+        publish-profile: ${{ secrets.AZURE_WEBAPP_PUBLISH_PROFILE }} # Publica la credencial desde los secretos de GitHub
+        package: './backend' # Ruta al directorio del paquete que deseas desplegar
