@@ -1,0 +1,8 @@
+{
+    "appService.zipIgnorePattern": [
+        "node_modules{,/**}",
+        ".vscode{,/**}"
+    ],
+    "appService.defaultWebAppToDeploy": "/subscriptions/b70d1164-2dd3-43cb-b5d3-664d40b50a07/resourceGroups/grs-cc-tool-unl/providers/Microsoft.Web/sites/ers-cc-tool",
+    "appService.deploySubpath": "backend"
+}
