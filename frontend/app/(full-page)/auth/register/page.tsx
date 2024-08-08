@@ -50,7 +50,7 @@ const RegisterPage = () => {
             toast.current?.show({
                 severity: 'info',
                 summary: 'Correo inválido',
-                detail: 'Por favor ingrese un correo válido',
+                detail: 'Por favor ingresa un correo válido',
                 life: 3000
             })
             return;
