@@ -21,9 +21,13 @@ function generateRandomPassword() {
 //Configuración de nodemailer
 const transporter = nodemailer.createTransport({
   host: "smtp.gmail.com",
+  port: 587,
+  secure: false,
   auth: {
-    user: process.env.EMAIL_USER,
-    pass: process.env.EMAIL_PASS,
+    // user: process.env.EMAIL_USER,
+    // pass: process.env.EMAIL_PASS,
+    user: 'req.management.unl@gmail.com',
+    pass:'xhic sosz xgbp afxu',
   },
 });
 
