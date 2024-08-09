@@ -11,6 +11,7 @@ import { Button } from 'primereact/button';
 import { InputText } from 'primereact/inputtext';
 import { InputTextarea } from 'primereact/inputtextarea';
 import { Dialog } from 'primereact/dialog';
+import { get } from 'http';
 interface Project {
     _id: string,
     nameProject: string,
@@ -55,7 +56,9 @@ const Requirements = () => {
                         throw new Error('Token not found');
                     }
                     const response = await api.get(`/projects/${projectId}`, {
-                        withCredentials: true
+                        headers: {
+                            'Authorization': `Bearer ${token}`
+                        }
                     });
                     const projectData = response.data;
                     setProject(projectData);
@@ -75,7 +78,16 @@ const Requirements = () => {
     }, [projectId]);
     const fetchRequirements = async () => {
         try {
-            const response = await api.get(`/requirements/all-requirements/${projectId}`, { withCredentials: true });
+            const token = getToken();
+            if (!token) {
+                throw new Error('Token not found');
+            }
+            const response = await api.get(`/requirements/all-requirements/${projectId}`,
+                {
+                    headers: {
+                        'Authorization': `Bearer ${token}`
+                    }
+                });
             setRequirements(response.data);
             console.log('Requirements: ', response.data);
         } catch (error) {
@@ -330,7 +342,7 @@ const Requirements = () => {
                             <div className="requirement-value">{selectedRequirement.priority || ''}</div>
                         </div>
                         {/*aqui va el texto separador */}
-                        
+
                         {/* <div className='requirement-row'>
                             <div className="requirement-label">ID:</div>
                             <div className="requirement-value">{selectedRequirement.requirementID}</div>

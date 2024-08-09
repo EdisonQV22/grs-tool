@@ -179,14 +179,26 @@ const Dashboard = () => {
 
                 }
                 const response = await api.get('projects/user',
-                    { withCredentials: true });
+                    { 
+                        headers:{
+                            'Authorization': `Bearer ${token}`
+                        }
+                     });
                 const projects = response.data;
                 console.log('projects:', projects);
                 const projectsWithRequirements = await Promise.all(projects.map(async (project: { _id: string; }) => {
-                    const reqResponse = await api.get(`/requirements/all-requirements/${project._id}`, { withCredentials: true });
+                    const reqResponse = await api.get(`/requirements/all-requirements/${project._id}`, { 
+                        headers:{
+                            'Authorization': `Bearer ${token}`
+                        }
+                     });
                     const requirements = reqResponse.data;
                     //Para reportes
-                    const reportsResponse = await api.get(`/reports/all-reports/${project._id}`, { withCredentials: true });
+                    const reportsResponse = await api.get(`/reports/all-reports/${project._id}`, { 
+                        headers:{  
+                            'Authorization': `Bearer ${token}`
+                         }
+                     });
                     const reportsCount = reportsResponse.data.length;
 
                     return { ...project, requirement: reqResponse.data.length, reports: reportsCount };

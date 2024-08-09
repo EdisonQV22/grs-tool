@@ -70,7 +70,9 @@ const Requirements = () => {
                 endDate,
             },
                 {
-                    withCredentials: true,
+                    headers: {
+                        'Authorization': `Bearer ${token}`
+                }
                 });
             setShowSuccessMessage(true);
             setTimeout(() => {

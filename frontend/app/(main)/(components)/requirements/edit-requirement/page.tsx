@@ -96,7 +96,9 @@ const EditRequirement = () => {
             }
             console.log('Project ID: ', projectId);
             const response = await api.get(`/projects/${projectId}/all-actors`, {
-                withCredentials: true,
+                headers: {
+                    'Authorization': `Bearer ${token}`
+                }
             });
             // setActors(response.data);
             const actors = response.data.map((actor: any) => ({
@@ -144,7 +146,9 @@ const EditRequirement = () => {
                 description: newActorDescription,
             },
                 {
-                    withCredentials: true,
+                    headers: {
+                        'Authorization': `Bearer ${token}`
+                    }
                 });
             setShowCreateActorModal(false);
             fetchActors();
@@ -175,7 +179,9 @@ const EditRequirement = () => {
                     actors: selectedActor ? [selectedActor.id] : []  //enviar id del actor
                 },
                     {
-                        withCredentials: true,
+                        headers: {
+                            'Authorization': `Bearer ${token}`
+                        }
                     });
             } else if (selectedType?.code === 'NF') {
                 if (!descriptionRNF || !selectedPriority || !selectedAttribute) {
@@ -190,7 +196,9 @@ const EditRequirement = () => {
                     qualityAttribute: selectedAttribute ? { name: selectedAttribute.name } : null,//enviar nombre del atributo
                 },
                     {
-                        withCredentials: true,
+                        headers: {
+                            'Authorization': `Bearer ${token}`
+                        }
                     });
             } else {
                 toast.current?.show({ severity: 'error', summary: '', detail: 'No se selecciono ningun tipo de requisito', life: 4000 });

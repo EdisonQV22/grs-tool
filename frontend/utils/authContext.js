@@ -1,5 +1,6 @@
 import { useState, useEffect } from "react";
 import api from "../api";
+import getToken from "./helper";
 
 const useAuth = () => {
   const [user, setUser] = useState(null);
@@ -9,8 +10,11 @@ const useAuth = () => {
     const fetchUser = async () => {
       try {
         //Verificar que el usuario este autenticado
+        const token = getToken();
         const response = await api.get("/auth/profile", {
-          withCredentials: true,
+          headers: {
+            Authorization: `Bearer ${token}`,
+          },
         });
         setUser(response.data.user);
       } catch (error) {

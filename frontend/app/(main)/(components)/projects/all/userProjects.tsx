@@ -57,7 +57,11 @@ const UserProjectsTable: React.FC<UserProjectsTableProps> = ({ projects, onDelet
                 throw new Error("Token not found");
             }
             await api.delete(`projects/delete/${_id}`,
-                { withCredentials: true }
+                { 
+                    headers: {
+                        'Authorization': `Bearer ${token}`
+                    }
+                 }
             );
             onDeleteProject(_id);
             toast.current?.show({ severity: 'info', summary: '', detail: 'Proyecto dado de baja', life: 3000 })

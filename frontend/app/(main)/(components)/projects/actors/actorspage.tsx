@@ -30,7 +30,9 @@ const ActorsPage: React.FC<AddActorsProps> = ({ projectId, onCancel, onActorCrea
                 name: actorName,
                 description: actorDescription
             }, {
-                withCredentials: true,
+                headers: {
+                    'Authorization': `Bearer ${token}`
+                }
             });
 
             setActors([...actors, { name: actorName, description: actorDescription }]);

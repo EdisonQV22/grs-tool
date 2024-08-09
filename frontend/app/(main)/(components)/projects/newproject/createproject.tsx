@@ -67,7 +67,9 @@ const CreateNewProject: React.FC<CreateNewProjectProps> = ({ onCancel, onProject
                 endDate,
             },
                 {
-                    withCredentials: true,
+                    headers:{
+                        'Authorization': `Bearer ${token}`
+                    }
                 });
             onProjectCreated();
             onCancel();

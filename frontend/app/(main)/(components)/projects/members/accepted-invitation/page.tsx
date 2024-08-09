@@ -69,7 +69,9 @@ const AcceptedInvitation: React.FC = () => {
         const fetchRoleName = async () => {
             try {
                 const response = await api.get(`/project-roles/${userRole}`, {
-                    withCredentials: true
+                    headers:{
+                        'Authorization': `Bearer ${token}`
+                    }
                 });
                 setRoleName(response.data.name);
             } catch (error) {
@@ -86,7 +88,9 @@ const AcceptedInvitation: React.FC = () => {
         try {
             console.log('Project ID: ', projectId);
             const response = await api.get(`/projects/${projectId}`, {
-                withCredentials: true
+                headers:{
+                    'Authorization': `Bearer ${token}`
+                }
             });
             setProject(response.data);
         } catch (error) {
@@ -99,7 +103,9 @@ const AcceptedInvitation: React.FC = () => {
         try {
             if (decodedToken) {
                 const response = await api.get(`/invitations/accept-invitation/${token}`, {
-                    withCredentials: true
+                    headers:{
+                        'Authorization': `Bearer ${token}`
+                    }
                 });
                 console.log('Invitación aceptada:', response.data);
             }
