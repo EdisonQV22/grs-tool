@@ -8,7 +8,7 @@ import { useRouter, useSearchParams } from "next/navigation";
 import { useEffect, useState } from "react";
 import { Button } from "primereact/button";
 import { Tooltip } from 'primereact/tooltip';
-import {Tag} from 'primereact/tag';
+import { Tag } from 'primereact/tag';
 
 interface Requirement {
     id: string;
@@ -44,7 +44,9 @@ const historyVersions = () => {
                 return;
             }
             const response = await api.get(`/requirements/versions/${requirementID}`, {
-                withCredentials: true,
+                headers: {
+                    'Authorization': `Bearer ${token}`
+                }
             });
             const versions = response.data.versions;
             const current = versions[0]; //version actual
@@ -64,7 +66,7 @@ const historyVersions = () => {
         return documents?.map((doc, index) => (
             <a href={doc} key={index} target="_blank" rel="noopener noreferrer" style={{ marginRight: '10px' }}>
                 <i className="pi pi-file-pdf" style={{ fontSize: '1.5em', marginRight: '5px' }}></i>
-                
+
             </a>
         ));
     };
@@ -75,55 +77,55 @@ const historyVersions = () => {
             marginLeft: '-10rem',
         }}>
             <Tooltip target=".custom-target-icon" />
-                    <div
-                        className='custom-target-icon'
-                        onClick={() => router.push(`/requirements/project-requirement?id=${currentRequirement?.projectId}`)}
-                        data-pr-tooltip='Regresar a mis requisitos'
-                        data-pr-position="mouse"
+            <div
+                className='custom-target-icon'
+                onClick={() => router.push(`/requirements/project-requirement?id=${currentRequirement?.projectId}`)}
+                data-pr-tooltip='Regresar a mis requisitos'
+                data-pr-position="mouse"
 
-                        style={{
-                            display: 'inline-flex',
-                            position: 'relative',
-                            alignItems: 'center',
-                            justifyContent: 'center',
-                            fontSize: '1.8rem',
-                            color: 'rgba(0,0,0,0.9)',
-                            transition: 'background-color 0.3s ease',
-                            backgroundColor: 'white',
-                            border: 'none',
-                            marginTop: '-10px',
-                            width: '40px',
-                            height: '40px',
-                            cursor: 'pointer'
-                        }}
-                    >
-                        <i
-                            className="pi pi-arrow-left custom-target-icon"
-                            style={{
-                                fontSize: '1.8rem',
-                                color: 'rgba(0,0,0,0.9)',
-                                transition: 'background-color 0.3s ease',
-                                backgroundColor: 'white',
-                                border: 'none',
-                                marginTop: '-10px',
-                            }}
-                        ></i>
-                    </div>
+                style={{
+                    display: 'inline-flex',
+                    position: 'relative',
+                    alignItems: 'center',
+                    justifyContent: 'center',
+                    fontSize: '1.8rem',
+                    color: 'rgba(0,0,0,0.9)',
+                    transition: 'background-color 0.3s ease',
+                    backgroundColor: 'white',
+                    border: 'none',
+                    marginTop: '-10px',
+                    width: '40px',
+                    height: '40px',
+                    cursor: 'pointer'
+                }}
+            >
+                <i
+                    className="pi pi-arrow-left custom-target-icon"
+                    style={{
+                        fontSize: '1.8rem',
+                        color: 'rgba(0,0,0,0.9)',
+                        transition: 'background-color 0.3s ease',
+                        backgroundColor: 'white',
+                        border: 'none',
+                        marginTop: '-10px',
+                    }}
+                ></i>
+            </div>
             {currentRequirement && (
-                <Card className='shadow-4'title={`Versión Actual v0.${currentRequirement.versionHistory.length + 1}`}>
+                <Card className='shadow-4' title={`Versión Actual v0.${currentRequirement.versionHistory.length + 1}`}>
                     <div>
                         <p><strong>ID:</strong> {currentRequirement.requirementID}</p>
                         {currentRequirement.type === 'Functional' && (
-                        <p><strong>Nombre:</strong> {currentRequirement.name}</p>
+                            <p><strong>Nombre:</strong> {currentRequirement.name}</p>
                         )}
                         {currentRequirement.type === 'NonFunctional' && (
-                        <p><strong>Atributo de calidad/Categoría:</strong> {currentRequirement.qualityAttribute.name}</p>
+                            <p><strong>Atributo de calidad/Categoría:</strong> {currentRequirement.qualityAttribute.name}</p>
                         )}
                         <p><strong>Descripción:</strong> {currentRequirement.description}</p>
                         <p><strong>Prioridad:</strong> {currentRequirement.priority}</p>
                         <p><strong>Estado:</strong> {currentRequirement.state}</p>
                         {currentRequirement.type === 'Functional' && (
-                        <p><strong>Técnica de Elicitación:</strong> {currentRequirement.elicitationTechnique.name}</p>
+                            <p><strong>Técnica de Elicitación:</strong> {currentRequirement.elicitationTechnique.name}</p>
                         )}
                         {currentRequirement.observation && (
                             <p><strong>Observación:</strong> {currentRequirement.observation}</p>)}
@@ -140,10 +142,10 @@ const historyVersions = () => {
                 <Column field="data.priority" header="Prioridad" />
                 <Column field="data.state" header="Estado" />
                 {currentRequirement?.type === 'Functional' && (
-                <Column field="data.elicitationTechnique.name" header="Técnica de Elicitación" />
+                    <Column field="data.elicitationTechnique.name" header="Técnica de Elicitación" />
                 )}
                 {currentRequirement?.type === 'NonFunctional' && (
-                <Column field="data.qualityAttribute.name" header="Atributo de calidad" />
+                    <Column field="data.qualityAttribute.name" header="Atributo de calidad" />
                 )}
                 <Column field="observation" header="Observación" />
                 {/* <Column

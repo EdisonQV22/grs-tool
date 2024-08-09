@@ -50,7 +50,12 @@ const CreateNewMember = () => {
                 throw new Error('Token not found');
             }
             try {
-                const response = await api.get(`/project-roles/all/${projectId}`, { withCredentials: true });
+                const response = await api.get(`/project-roles/all/${projectId}`,
+                    {
+                        headers: {
+                            'Authorization': `Bearer ${token}`
+                        }
+                    });
                 const roles = response.data;
                 setDropdownItems(roles);
                 setDropdownItem(roles[0] || null);
@@ -67,7 +72,12 @@ const CreateNewMember = () => {
                 throw new Error('Token not found');
             }
             try {
-                const response = await api.get(`/members/invitations/${projectId}`, { withCredentials: true });
+                const response = await api.get(`/members/invitations/${projectId}`,
+                    {
+                        headers: {
+                            'Authorization': `Bearer ${token}`
+                        }
+                    });
                 console.log('Response:', response.data);
                 setInvitations(response.data);
             } catch (error) {
@@ -86,7 +96,12 @@ const CreateNewMember = () => {
                 if (!token) {
                     throw new Error('Token not found');
                 }
-                const response = await api.get(`/users/search/${query}`, { withCredentials: true });
+                const response = await api.get(`/users/search/${query}`,
+                    {
+                        headers: {
+                            'Authorization': `Bearer ${token}`
+                        }
+                    });
                 setSuggestions(response.data);
             } catch (error) {
                 console.error('Error fetching suggestions:', error);
@@ -110,7 +125,12 @@ const CreateNewMember = () => {
                 userId: selectedUser._id,
                 projectRoleId: dropdownItem._id,
                 projectId
-            }, { withCredentials: true });
+            },
+                {
+                    headers: {
+                        'Authorization': `Bearer ${getToken()}`
+                    }
+                });
             if (toast.current) {
                 toast.current.show({ severity: 'success', summary: '¡Éxito!', detail: 'Invitación enviada correctamente.', life: 3000 });
             }
@@ -165,7 +185,7 @@ const CreateNewMember = () => {
                     <h5>Agregar nuevo miembro del proyecto</h5>
                     <Toast ref={toast} />
                     <div className="p-fluid formgrid grid">
-                        <div style={{ display: 'flex', alignItems: 'center', width:'60rem' }}>
+                        <div style={{ display: 'flex', alignItems: 'center', width: '60rem' }}>
                             <div className="field col-4">
                                 <label htmlFor="nameMember" style={{ fontWeight: 'bold', fontSize: '16px' }}>Correo del usuario:</label>
                                 <AutoComplete

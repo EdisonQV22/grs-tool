@@ -100,7 +100,9 @@ const FormLayoutDemo = () => {
             }
             console.log('Project ID: ', projectId);
             const response = await api.get(`/projects/${projectId}/all-actors`, {
-                withCredentials: true,
+                headers:{
+                    'Authorization': `Bearer ${token}`
+                }
             });
             // setActors(response.data);
             const actors = response.data.map((actor: any) => ({
@@ -148,7 +150,9 @@ const FormLayoutDemo = () => {
                 description: newActorDescription,
             },
                 {
-                    withCredentials: true,
+                    headers:{
+                        'Authorization': `Bearer ${token}`
+                    }
                 });
             setShowCreateActorModal(false);
             fetchActors();
@@ -215,9 +219,9 @@ const FormLayoutDemo = () => {
                 }
                 await api.post('/requirements/create', formData, {
                     headers: {
-                        'Content-Type': 'multipart/form-data'
+                        'Content-Type': 'multipart/form-data',
+                        'Authorization': `Bearer ${token}`
                     },
-                    withCredentials: true,
                 });
 
             } else if (selectedType?.code === 'NF') {
@@ -233,7 +237,9 @@ const FormLayoutDemo = () => {
                     qualityAttribute: selectedAttribute ? { name: selectedAttribute.name } : null,//enviar nombre del atributo
                 },
                     {
-                        withCredentials: true,
+                        headers:{
+                            'Authorization': `Bearer ${token}`
+                        }
                     });
             } else {
                 toast.current?.show({ severity: 'error', summary: '', detail: 'No se selecciono ningun tipo de requisito', life: 4000 });

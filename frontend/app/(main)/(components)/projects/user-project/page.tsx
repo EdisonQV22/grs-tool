@@ -25,8 +25,8 @@ interface Project {
     nameProject: string;
     objGeneral: string;
     objSpecific: string;
-    created?: Date |null;
-    endDate?: Date |null;
+    created?: Date | null;
+    endDate?: Date | null;
     actors: Actor[];
 }
 addLocale('es', {
@@ -61,7 +61,9 @@ const UserProject = () => {
                         throw new Error('Token not found');
                     }
                     const response = await api.get(`/projects/${projectId}`, {
-                        withCredentials: true
+                        headers: {
+                            'Authorization': `Bearer ${token}`
+                        }
                     });
                     const projectData = {
                         ...response.data,
@@ -99,9 +101,9 @@ const UserProject = () => {
         setDisplayModal(false);
         //MENSAJE DE CONFIRMACIÓN DE ACTOR CREADO
         toast.current?.show({ severity: 'success', summary: '', detail: 'Actor creado correctamente', life: 4000 });
-        
-        
-        
+
+
+
     }
     const handleEditClick = () => {
         setIsEditing(true);
@@ -114,7 +116,9 @@ const UserProject = () => {
                     throw new Error('Token not found');
                 }
                 await api.put(`/projects/update/${projectId}`, editedProject, {
-                    withCredentials: true
+                    headers: {
+                        'Authorization': `Bearer ${token}`
+                    }
                 });
                 setProject(editedProject);
                 setIsEditing(false);
@@ -148,7 +152,7 @@ const UserProject = () => {
             });
         }
     }
-    const handleDateChange = (name: 'created' | 'endDate', value: Date |null) => {
+    const handleDateChange = (name: 'created' | 'endDate', value: Date | null) => {
         if (editedProject) {
             setEditedProject({
                 ...editedProject,
@@ -391,7 +395,7 @@ const UserProject = () => {
                                             name='endDate'
                                             locale='es'
                                             value={editedProject?.endDate ?? null}
-                                            onChange={(e) => handleDateChange('endDate', e.value as Date|null)}
+                                            onChange={(e) => handleDateChange('endDate', e.value as Date | null)}
                                             dateFormat="dd/mm/yy"
                                             style={{
                                                 width: '11rem',

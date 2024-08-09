@@ -43,7 +43,9 @@ const LoginPage = () => {
         }
         setIsLoading(true);
         try {
-            const response = await api.post('/auth/login', { email, password }, { withCredentials: true });
+
+            const response = await api.post('/auth/login', { email, password }, 
+            { withCredentials: true });
             console.log('Respuesta del login:', response);
             const token = response.data.token;
             if(token){

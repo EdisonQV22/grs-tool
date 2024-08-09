@@ -68,7 +68,9 @@ const ProfilePage = () => {
                 throw new Error('Token not found');
             }
             const response = await api.get('/users/user-profile', {
-                withCredentials: true
+                headers: {
+                    'Authorization': `Bearer ${token}`
+                }
             });
                 const userData= response.data;
                 const date= new Date(userData.bornDate);
@@ -108,7 +110,9 @@ const ProfilePage = () => {
                         password: newPassword
                     },
                     {
-                        withCredentials:true,
+                        headers:{
+                            'Authorization': `Bearer ${token}`
+                        }
                     })
                 }
 
@@ -119,7 +123,9 @@ const ProfilePage = () => {
                 phone,
                 bornDate: bornDay,
             },{
-                withCredentials:true,
+                headers:{
+                    'Authorization': `Bearer ${token}`
+                }
             });
             showToast();
             setNewPassword('');

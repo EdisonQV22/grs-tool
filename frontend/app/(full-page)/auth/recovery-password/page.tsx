@@ -80,7 +80,7 @@ const RecoveryPasswordPage = () => {
                     toast.current.show({ severity: 'error', summary: '¡Error!', detail: `El correo ingresado no es válido o no existe`, life: 3000 });
                 }
             } else {
-                console.error('Login error:', error);
+                console.error('Error interno:', error);
                 setErrorMessage('Ocurrió un error inesperado. Por favor, inténtalo de nuevo.');
             }
 

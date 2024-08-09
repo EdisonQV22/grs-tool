@@ -41,15 +41,15 @@ function sendEmail(to, subject, emailHtml) {
 //Generar nueva contraseña de usuario - desde perfil
 profileController.updatePassword = async (req, res) => {
   try {
-    const userId = req.user.id; 
+    const userId = req.user.id;
     const { password } = req.body;
-    console.log('newPass: ', password);
+    console.log("newPass: ", password);
     // Buscar al usuario por su ID
     const account = await User.findById(userId);
     if (!account) {
       return res.status(404).send({ message: "No se encontró la cuenta" });
     }
-    
+
     const hash = await helper.encryptPassword(password);
 
     // Actualizar la contraseña en la base de datos
@@ -69,30 +69,52 @@ profileController.updatePassword = async (req, res) => {
   }
 };
 
-
 //Restablecer contraseña de usuario - sin inicio de sesión
 profileController.forgotPassword = async (req, res) => {
   const { email } = req.body;
+  console.log('email recibido: ', email);
   try {
+    console.log('Buscando email: ', email);
     const user = await User.findOne({ email });
+    console.log('Usuario encontrado: ', user);
     if (!user) {
       return res
         .status(404)
         .send({ msg: "No se encontró la cuenta con ese correo" });
     }
     // Generar una nueva contraseña aleatoria y encriptarla
+    console.log('Generando nueva contraseña');
     const newPassword = generateRandomPassword();
+    console.log('Nueva contraseña generada: ', newPassword);
+    console.log('Encriptando contraseña: ');
     const hash = await helper.encryptPassword(newPassword);
-
+    if (!hash) {
+      console.log('error al encriptar la nueva contraseña');
+      return res
+        .status(500)
+        .send({ msg: "Error al encriptar la nueva contraseña" });
+    }
+    console.log('contraseña encriptada correctamente');
     // Actualizar la contraseña en la base de datos
+    console.log('Actualizando contraseña en la base de datos ');
     user.password = hash;
-    await user.save();
-
+    try {
+      await user.save();  
+    } catch (dbError) {
+      console.error('Error al guardar el usuario en la base de datos:', dbError);
+      return res.status(500).json({ msg: 'Error al actualizar la contraseña' }); 
+    }
+    console.log('contraseña actualizada');
     // Generar plantilla de correo y enviar correo
+    console.log('generando plantilla de correo');
     const emailHtml = generateEmailTemplate(newPassword);
-
-    await sendEmail(user.email, "Nueva contraseña generada", emailHtml);
-
+    try {
+      await sendEmail(user.email, "Nueva contraseña generada", emailHtml);  
+    } catch (emailError) {
+      console.error('Error al enviar el correo:', emailError);
+      return res.status(500).json({ msg: 'Error al enviar el correo' });
+    }
+    console.log('Correo enviado');
     return res
       .status(200)
       .send({ msg: "Se ha enviado un correo con la nueva contraseña" });
@@ -165,7 +187,6 @@ profileController.testEmail = async (req, res) => {
       .send({ msg: "Error al realizar la prueba de correo electrónico" });
   }
 };
-
 
 //Comprobar limite de cambios de contraseña
 profileController.checkPasswordChangeLimit = async (req, res) => {

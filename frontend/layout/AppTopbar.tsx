@@ -4,7 +4,7 @@ import React, { forwardRef, useContext, useEffect, useImperativeHandle, useRef }
 import { AppTopbarRef } from '../types/types';
 import { LayoutContext } from './context/layoutcontext';
 import api from '../api';
-import { getToken } from '../utils/helper';
+import { getToken, removeToken } from '../utils/helper';
 import { useRouter } from 'next/navigation';
 import Cookies from 'js-cookie';
 interface User {
@@ -54,8 +54,13 @@ const AppTopbar = forwardRef<AppTopbarRef>((props, ref) => {
 
     const handleLogout = async () => {
         try {
-            await api.post('/auth/logout',);
-            Cookies.remove('token');
+            const token = getToken();
+            await api.post('/auth/logout',{
+                headers: {
+                    'Authorization': `Bearer ${token}`
+                  }
+            });
+            removeToken();
             router.push('/');
         } catch (error) {
             console.error('Login error:', error);
@@ -124,7 +129,7 @@ const AppTopbar = forwardRef<AppTopbarRef>((props, ref) => {
                         whiteSpace: 'nowrap'
                     }}>{userName}</div>
                 </button>
-                <Link href="/logout">
+                <Link href="/">
                     <button type="button" className="p-link layout-topbar-button" onClick={handleLogout}
                         style={{
                             color: 'white',
