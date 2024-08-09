@@ -41,7 +41,12 @@ const Dashboard = () => {
                 if (!token) {
                     throw new Error("Token not found");
                 }
-                const response = await api.get('projects/user', { withCredentials: true });
+                const response = await api.get('projects/user', 
+                { 
+                    headers:{
+                        'Authorization': `Bearer ${token}`
+                    } 
+                });
                 const projects = response.data;
                 setProjectCount(projects.length);
                 const validProjects = projects.filter((project: { created: any; }) => project.created);

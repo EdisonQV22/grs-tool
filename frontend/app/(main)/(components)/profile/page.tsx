@@ -240,13 +240,13 @@ const ProfilePage = () => {
                             />
                         </div>
                         <div className="field col-12 ">
-                            <label htmlFor="email"
+                            <label htmlFor="email2"
                                 style={{
                                     fontWeight: 'bold',
                                     fontSize: '15px',
                                 }}>Correo electrónico de respaldo:</label>
                             <InputText
-                                id="email"
+                                id="email2"
                                 value={backupEmail}
                                 onChange={(e) => setBackupEmail(e.target.value)}
                             />
@@ -284,7 +284,6 @@ const ProfilePage = () => {
                                 type='password'
                                 value={newPassword}
                                 onChange={(e) => setNewPassword(e.target.value)}
-                                
                             />
                         </div>
                         <div className="field col-6 ">

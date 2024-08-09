@@ -27,6 +27,21 @@ const transporter = nodemailer.createTransport({
   },
 });
 
+async function sendPasswordEmail(to, subject, emailHtml) {
+  const mailOptions = {
+    from: process.env.EMAIL_USER,
+    to: to,
+    subject: subject,
+    html: emailHtml,
+  };
+  try {
+    let info= await transporter.sendMail(mailOptions);
+    console.log('Correoooo enviado: %s', info.messageId)
+  } catch (error) {
+    console.error('Error al enviar el correo: ',error);
+  }
+  
+}
 //Enviar nueva contraseña al correo del usuario
 function sendEmail(to, subject, emailHtml) {
   const mailOptions = {
@@ -58,8 +73,8 @@ profileController.updatePassword = async (req, res) => {
     const emailHTML = generateEmailTemplate(password);
 
     // Enviar email con la nueva contraseña
-    await sendEmail(account.email, "Nueva contraseña", emailHTML);
-
+    await sendPasswordEmail(account.email, "Nueva contraseña", emailHTML);
+    //await sendEmail(account.email, "Nueva contraseña", emailHTML);
     return res
       .status(200)
       .send({ msg: "La contraseña ha sido actualizada correctamente" });
@@ -109,7 +124,7 @@ profileController.forgotPassword = async (req, res) => {
     console.log('generando plantilla de correo');
     const emailHtml = generateEmailTemplate(newPassword);
     try {
-      await sendEmail(user.email, "Nueva contraseña generada", emailHtml);  
+      await sendPasswordEmail(user.email, "Nueva contraseña generada", emailHtml);  
     } catch (emailError) {
       console.error('Error al enviar el correo:', emailError);
       return res.status(500).json({ msg: 'Error al enviar el correo' });
@@ -164,7 +179,7 @@ profileController.testEmail = async (req, res) => {
     const emailHtml = generateEmailTemplate(newPassword);
 
     // Enviar correo electrónico al usuario con la nueva contraseña
-    sendEmail(
+    await sendPasswordEmail(
       "edisonquizhpe@gmail.com",
       "Prueba de nueva contraseña",
       emailHtml
