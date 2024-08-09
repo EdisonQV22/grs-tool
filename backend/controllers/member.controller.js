@@ -14,6 +14,33 @@ const {
 const generateInvitationEmailTemplate = require("../templates/invitationTemplateEmail");
 
 //Funcion para envío de correo v1
+// async function sendMemberEmail(to, subject, emailHtml) {
+//   const mailOptions = {
+//     from: process.env.EMAIL_USER,
+//     to: to,
+//     subject: subject,
+//     html: emailHtml,
+//   };
+//   try {
+//     let info= await transporter.sendMail(mailOptions);
+//     console.log('Correoooo enviado: %s', info.messageId)
+//   } catch (error) {
+//     console.error('Error al enviar el correo: ',error);
+//   }
+  
+// }
+const transporter = nodemailer.createTransport({
+  host: "smtp.gmail.com",
+  port: 587,
+  secure: false,
+  auth: {
+    user: process.env.EMAIL_USER,
+    pass: process.env.EMAIL_PASS,
+    // user: 'req.management.unl@gmail.com',
+    // pass:'xhic sosz xgbp afxu',
+  },
+});
+
 async function sendMemberEmail(to, subject, emailHtml) {
   const mailOptions = {
     from: process.env.EMAIL_USER,
@@ -29,13 +56,6 @@ async function sendMemberEmail(to, subject, emailHtml) {
   }
   
 }
-const transporter = nodemailer.createTransport({
-  host: "smtp.gmail.com",
-  auth: {
-    user: process.env.EMAIL_USER,
-    pass: process.env.EMAIL_PASS,
-  },
-});
 //funcion de correo v2
 const sendEmail = async (to, subject, htmlContent) => {
   const transporter = nodemailer.createTransport({

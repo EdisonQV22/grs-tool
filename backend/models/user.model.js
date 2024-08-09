@@ -21,16 +21,17 @@ function generateRandomPassword() {
 
 //Se envía un correo con la contraseña del nuevo usuario
 const transporter = nodemailer.createTransport({
-    host:'smtp.gmail.com',
-    port: 587,
-    auth: {
-      user: process.env.EMAIL_USER,
-      pass: process.env.EMAIL_PASS,
-    },
-    
+  host: "smtp.gmail.com",
+  port: 587,
+  secure: false,
+  auth: {
+    user: process.env.EMAIL_USER,
+    pass: process.env.EMAIL_PASS,
+    // user: 'req.management.unl@gmail.com',
+    // pass:'xhic sosz xgbp afxu',
+  },
 });
 
-//Funcion para enviar correo
 async function sendEmail(to, subject, emailHtml) {
   const mailOptions = {
     from: process.env.EMAIL_USER,
@@ -46,6 +47,22 @@ async function sendEmail(to, subject, emailHtml) {
   }
   
 }
+
+//Funcion para enviar correo
+// async function sendEmail(to, subject, emailHtml) {
+//   const mailOptions = {
+//     from: process.env.EMAIL_USER,
+//     to: to,
+//     subject: subject,
+//     html: emailHtml,
+//   };
+//   try {
+//     let info= await transporter.sendMail(mailOptions);
+//     console.log('Correoooo enviado: %s', info.messageId)
+//   } catch (error) {
+//     console.error('Error al enviar el correo: ',error);
+//   }
+// }
 
 var userSchema = new mongoose.Schema(
   {

@@ -7,23 +7,52 @@ const generateInvitationToken = (userId, userRoleId, projectRoleId, projectId) =
 };
 
 // Función para enviar correo de invitación
-const sendInvitationEmail = async (to, subject, htmlContent) => {
-  const transporter = nodemailer.createTransport({
-    host: 'smtp.gmail.com',
-    auth: {
-      user: process.env.EMAIL_USER,
-      pass: process.env.EMAIL_PASS,
-    },
-  });
+// const sendInvitationEmail = async (to, subject, htmlContent) => {
+//   const transporter = nodemailer.createTransport({
+//     host: 'smtp.gmail.com',
+//     port: 587,
+//     secure: false,
+//     auth: {
+//       user: process.env.EMAIL_USER,
+//       pass: process.env.EMAIL_PASS,
+//     },
+//   });
 
+//   const mailOptions = {
+//     from: process.env.EMAIL_USER,
+//     to: to,
+//     subject: subject,
+//     html: htmlContent,
+//   };
+
+//   await transporter.sendMail(mailOptions);
+// };
+
+const transporter = nodemailer.createTransport({
+  host: "smtp.gmail.com",
+  port: 587,
+  secure: false,
+  auth: {
+    user: process.env.EMAIL_USER,
+    pass: process.env.EMAIL_PASS,
+    // user: 'req.management.unl@gmail.com',
+    // pass:'xhic sosz xgbp afxu',
+  },
+});
+
+async function sendInvitationEmail(to, subject, emailHtml) {
   const mailOptions = {
     from: process.env.EMAIL_USER,
     to: to,
     subject: subject,
-    html: htmlContent,
+    html: emailHtml,
   };
-
-  await transporter.sendMail(mailOptions);
-};
-
+  try {
+    let info= await transporter.sendMail(mailOptions);
+    console.log('Correo enviado: %s', info)
+  } catch (error) {
+    console.error('Error al enviar el correo: ',error);
+  }
+  
+}
 module.exports = { generateInvitationToken, sendInvitationEmail };
