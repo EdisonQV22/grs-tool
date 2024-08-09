@@ -31,6 +31,7 @@ const AppTopbar = forwardRef<AppTopbarRef>((props, ref) => {
                 console.log('No existe token');
                 throw new Error('Token not found');
             }
+            console.log("Token en el encabezado:", `Bearer ${token}`);
             const response = await api.get('/users/user-profile', {
                 headers: {
                     'Authorization': `Bearer ${token}`

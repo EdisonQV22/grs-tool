@@ -85,7 +85,6 @@ AuthController.login = async (req, res) => {
     const token = jwToken.createToken(userFound._id);
     //res.cookie("token", token);
     res.cookie('token', token, {
-      httpOnly: true,
       secure: true, // Solo para HTTPS
       sameSite: 'None', // Permitir el envío de cookies entre diferentes sitios
       domain: '.vercel.app' // Configura el dominio adecuado
