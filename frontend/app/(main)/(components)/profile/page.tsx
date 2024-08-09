@@ -282,7 +282,6 @@ const ProfilePage = () => {
                                 }}>Nueva Contraseña:</label>
                             <InputText
                                 type='password'
-                                value={newPassword}
                                 onChange={(e) => setNewPassword(e.target.value)}
                             />
                         </div>
