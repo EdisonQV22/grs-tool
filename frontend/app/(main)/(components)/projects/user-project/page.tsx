@@ -22,7 +22,7 @@ interface Actor {
 
 interface Project {
     _id: string;
-    nameProject: string;
+    name: string;
     objGeneral: string;
     objSpecific: string;
     created?: Date | null;
@@ -339,13 +339,13 @@ const UserProject = () => {
                                 <InputText
                                     type="text"
                                     name='nameProject'
-                                    value={editedProject?.nameProject || ''}
+                                    value={editedProject?.name || ''}
                                     onChange={handleInputChange}
 
                                 />
                             ) : (
                                 <p className='m-0'
-                                >{project.nameProject}</p>
+                                >{project.name}</p>
                             )}
                         </Fieldset>
 
