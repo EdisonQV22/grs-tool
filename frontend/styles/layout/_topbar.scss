@@ -43,12 +43,12 @@
         width: 3rem;
         height: 3rem;
         cursor: pointer;
-        transition: background-color $transitionDuration;
+        // transition: background-color $transitionDuration;
 
-        &:hover {
-            color: var(--text-color);
+        // &:hover {
+        //     color: var(--text-color);
             
-        }
+        // }
 
         &:focus {
             @include focused();
