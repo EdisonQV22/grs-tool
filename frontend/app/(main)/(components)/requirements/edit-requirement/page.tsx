@@ -188,7 +188,7 @@ const EditRequirement = () => {
                     setErrorMessage('Este campo es obligatorio');
                     return;
                 }
-                await api.post('/requirements/create', {
+                await api.put(`/requirements/update/${requirementID}`, {
                     description: descriptionRNF,
                     priority: selectedPriority?.code,
                     projectId,
@@ -204,7 +204,7 @@ const EditRequirement = () => {
                 toast.current?.show({ severity: 'error', summary: '', detail: 'No se selecciono ningun tipo de requisito', life: 4000 });
                 return;
             }
-            toast.current?.show({ severity: 'success', summary: '', detail: 'Requisito creado correctamente', life: 4000 });
+            toast.current?.show({ severity: 'success', summary: '', detail: 'Requisito actualizado correctamente', life: 4000 });
 
         } catch (error) {
             console.error('Create requirement error:', error);
