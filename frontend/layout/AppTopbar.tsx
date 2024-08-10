@@ -55,13 +55,14 @@ const AppTopbar = forwardRef<AppTopbarRef>((props, ref) => {
     const handleLogout = async () => {
         try {
             const token = getToken();
-            await api.post('/auth/logout', {
+            await api.post('/auth/logout', {}, {
                 headers: {
                     'Authorization': `Bearer ${token}`
                 }
             });
             removeToken();
-            router.push('/');
+            window.location.href = '/';
+            //router.push('/');
         } catch (error) {
             console.error('Login error:', error);
         }
