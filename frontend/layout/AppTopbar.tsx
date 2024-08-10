@@ -35,9 +35,9 @@ const AppTopbar = forwardRef<AppTopbarRef>((props, ref) => {
             const response = await api.get('/users/user-profile', {
                 headers: {
                     'Authorization': `Bearer ${token}`
-                  }
+                }
             });
-            console.log('probbando solicitud: ',response);
+            console.log('probbando solicitud: ', response);
             const userData = response.data;
             const date = new Date(userData.bornDate);
             setUserName(`${userData.firstName} ${userData.lastName}`);
@@ -55,10 +55,10 @@ const AppTopbar = forwardRef<AppTopbarRef>((props, ref) => {
     const handleLogout = async () => {
         try {
             const token = getToken();
-            await api.post('/auth/logout',{
+            await api.post('/auth/logout', {
                 headers: {
                     'Authorization': `Bearer ${token}`
-                  }
+                }
             });
             removeToken();
             router.push('/');
@@ -70,18 +70,18 @@ const AppTopbar = forwardRef<AppTopbarRef>((props, ref) => {
         <div className="layout-topbar">
             <Link href="https://computacion.unl.edu.ec/" target="_blank">
                 <img className='shadow-6' src={`/layout/images/logo-cc-v2.png`} width="50rem" height='50rem' alt="logo-cis" style={{
-                    
+
                     backgroundColor: 'var(--surface-0)',
                     borderRadius: '50%',
-                }}/>
-                </Link>
-                <Link href='https://unl.edu.ec/' target="_blank"> 
+                }} />
+            </Link>
+            <Link href='https://unl.edu.ec/' target="_blank">
                 <img className='' src={`/layout/images/logo-unl-white.png`} width="auto" height='45rem' alt="logo-cis" style={{
                     paddingLeft: '1rem',
                     opacity: '0.85',
-                    
-                }}/>
-                </Link>
+
+                }} />
+            </Link>
             <Link href="/" className="layout-topbar-logo" style={{
                 alignItems: 'center',
                 position: 'relative',
@@ -104,16 +104,18 @@ const AppTopbar = forwardRef<AppTopbarRef>((props, ref) => {
             </button>
 
             <div ref={topbarmenuRef} className={classNames('layout-topbar-menu', { 'layout-topbar-menu-mobile-active': layoutState.profileSidebarVisible })}>
-                <button type="button" className="p-link layout-topbar-button"
+                <button type="button" className="layout-topbar-button"
                     onClick={() => router.push('/profile')}
                     style={{
                         color: 'white',
                         width: '4rem',
                         marginLeft: '-10rem',
+                        border:'none',
+                        backgroundColor:'transparent'
 
                     }}>
                     <i className="pi pi-user" style={{
-                        
+
                         marginTop: '-1rem',
                     }}
                     ></i>
@@ -121,25 +123,28 @@ const AppTopbar = forwardRef<AppTopbarRef>((props, ref) => {
                     <div style={{
                         display: 'flex',
                         position: 'absolute',
-                        marginTop: '3rem',
+                        marginTop: '2.5rem',
                         marginLeft: '1rem',
                         width: '6rem',
+                        fontSize: '0.95rem',
                         overflow: 'hidden',       // Oculta el contenido desbordado
                         textOverflow: 'ellipsis', // Muestra puntos suspensivos (...)
                         whiteSpace: 'nowrap'
                     }}>{userName}</div>
                 </button>
-                <Link href="/">
-                    <button type="button" className="p-link layout-topbar-button" onClick={handleLogout}
-                        style={{
-                            color: 'white',
-                            marginLeft: '2.5rem',
-                        }}>
-                        <i className="pi pi-sign-out" style={{
-                            marginTop: '-1rem',
-                        }}></i>
-                        <span>Salir</span>
-                        <div style={{
+
+                <button type="button" className="layout-topbar-button" onClick={handleLogout}
+                    style={{
+                        color: 'white',
+                        marginLeft: '2.5rem',
+                        border:'none',
+                        backgroundColor:'transparent'
+                    }}>
+                    <i className="pi pi-sign-out" style={{
+                        marginTop: '-1rem',
+                    }}></i>
+                    <span>Salir</span>
+                    <div style={{
                         display: 'flex',
                         position: 'absolute',
                         marginTop: '3rem',
@@ -150,8 +155,7 @@ const AppTopbar = forwardRef<AppTopbarRef>((props, ref) => {
                         textOverflow: 'ellipsis', // Muestra puntos suspensivos (...)
                         whiteSpace: 'nowrap'
                     }}>Salir</div>
-                    </button>
-                </Link>
+                </button>
             </div>
         </div>
     );

@@ -283,6 +283,7 @@ const ProfilePage = () => {
                             <InputText
                                 type='password'
                                 onChange={(e) => setNewPassword(e.target.value)}
+                                autoComplete='new-password'
                             />
                         </div>
                         <div className="field col-6 ">
