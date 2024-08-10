@@ -129,9 +129,9 @@ ProjectController.getProjectWithRoles = async (req, res) => {
 ProjectController.updateProject = async (req, res) => {
     try {
         const { id } = req.params;
-        const { name, objGeneral, objSpecific, created, endDate, actors, requirements } = req.body;
+        const { nameProject, objGeneral, objSpecific, created, endDate, actors, requirements } = req.body;
         const project = {
-            name,
+            nameProject,
             objGeneral,
             objSpecific,
             created,
