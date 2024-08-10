@@ -338,7 +338,7 @@ const UserProject = () => {
                             {isEditing ? (
                                 <InputText
                                     type="text"
-                                    name='nameProject'
+                                    name='name'
                                     value={editedProject?.name || ''}
                                     onChange={handleInputChange}
 
