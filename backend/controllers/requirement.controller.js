@@ -2,6 +2,7 @@ const { Requirement, FunctionalRequirement, NonFunctionalRequirement} = require(
 const RequirementVersion = require("../models/requirementVersion.model");
 const Project = require("../models/project.model");
 const RequirementController = {};
+const {initializeCounter} = require('../models/requirement.model');
 
 //Metodo para obtener todos los requisitos de todos los proyectos de un usuario
 RequirementController.getAllRequirementsOfUser = async (req, res) => {
@@ -165,6 +166,7 @@ RequirementController.createRequirement = async (req, res) => {
           message: "Proyecto no encontrado",
         });
       }
+      await initializeCounter(projectId, type);
       let requirement;
       if (type === "Functional") {
         console.log("Archivos subidos: ", req.files);

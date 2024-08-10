@@ -63,6 +63,7 @@ const historyVersions = () => {
     }, [requirementID]);
 
     const renderDocuments = (documents: string[] | undefined) => {
+        if (!documents) return null;
         return documents?.map((doc, index) => (
             <a href={doc} key={index} target="_blank" rel="noopener noreferrer" style={{ marginRight: '10px' }}>
                 <i className="pi pi-file-pdf" style={{ fontSize: '1.5em', marginRight: '5px' }}></i>
@@ -129,7 +130,7 @@ const historyVersions = () => {
                         )}
                         {currentRequirement.observation && (
                             <p><strong>Observación:</strong> {currentRequirement.observation}</p>)}
-                        {currentRequirement.elicitationTechnique.documents && (
+                        {currentRequirement.elicitationTechnique.documents && currentRequirement.type === 'Functional' &&  (
                             <div><strong>Documento de elicitación:</strong> {renderDocuments(currentRequirement.elicitationTechnique.documents)}</div>
                         )}
                     </div>
