@@ -39,15 +39,19 @@ RequirementSchema.pre('save', async function(next) {
     if (!this.requirementID) {
         try {
             const prefix = this.type === 'Functional' ? 'RF' : 'RNF';
+            console.log(`Asignando ID a un nuevo requisito de tipo ${this.type}`);
+            console.log('prefix', prefix);
             const counterId= `${this.projectId}_${prefix}`;
+            console.log(`Buscando o creando contador con ID: ${counterId}`);
             const counter = await Counter.findByIdAndUpdate(
                 counterId,
                 { $inc: { sequence_value: 1 } },
                 { new: true, upsert: true}
             ).exec();
-
+            console.log(`Nuevo valor del contador: ${counter.sequence_value}`);
             const sequenceNumber = counter.sequence_value.toString().padStart(3, '0');
             this.requirementID = `${prefix}${sequenceNumber}`;
+            console.log(`Nuevo requirementID asignado: ${this.requirementID}`);
         } catch (error) {
             return next(error);
         }
@@ -139,5 +143,6 @@ module.exports = {
     Requirement,
     FunctionalRequirement,
     NonFunctionalRequirement,
-    initializeCounter
+    initializeCounter,
+    Counter
 };

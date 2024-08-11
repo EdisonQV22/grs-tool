@@ -6,13 +6,13 @@ interface AppLayoutProps {
 }
 
 export const metadata: Metadata = {
-    title: 'ReqManagement',
+    title: 'ERS TOOL CC',
     description: 'Herramienta para la gestión de requisitos de software',
     robots: { index: false, follow: false },
     viewport: { initialScale: 1, width: 'device-width' },
     openGraph: {
         type: 'website',
-        title: 'ReqManagement',
+        title: 'ERS TOOL CC',
         url: '',
         description: 'Herramienta para la gestión de requisitos de sotware',
         images: [''],

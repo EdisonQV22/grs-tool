@@ -166,7 +166,18 @@ RequirementController.createRequirement = async (req, res) => {
           message: "Proyecto no encontrado",
         });
       }
-      await initializeCounter(projectId, type);
+
+      // const counter= await initializeCounter.findByIdAndUpdate(
+      //   `${projectId}_${type === 'Functional' ? 'RF' : 'RNF'}`,
+      //   { $inc: { sequence_value: 1 } },
+      //   { new: true, upsert: true}
+      // )
+
+      // const requirementId = `${type === 'Functional' ? 'RF' : 'RNF'}${counter.sequence_value.toString().padStart(3, '0')}`;
+      const projectID= project._id;
+      console.log("projectId._id: ", project._id);
+      await initializeCounter(projectID, type);
+
       let requirement;
       if (type === "Functional") {
         console.log("Archivos subidos: ", req.files);
@@ -180,11 +191,11 @@ RequirementController.createRequirement = async (req, res) => {
           description,
           priority,
           state,
-          projectId: project,
+          projectId: projectId,
           elicitationTechnique:{
             ...elicitationTechnique,
             documents},
-          actors,
+          actors,          
         });
       } else if (type === "NonFunctional") {
         requirement = new NonFunctionalRequirement({
@@ -192,15 +203,14 @@ RequirementController.createRequirement = async (req, res) => {
           description,
           priority,
           state,
-          projectId: project,
-          qualityAttribute,
+          projectId: projectId,
+          qualityAttribute
         });
       } else {
         return res.status(400).json({
           message: "Tipo de requisito inválido",
         });
       }
-  
       await requirement.save();
       project.requirements.push(requirement._id);
       await project.save();

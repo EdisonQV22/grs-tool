@@ -115,6 +115,7 @@ const historyVersions = () => {
             {currentRequirement && (
                 <Card className='shadow-4' title={`Versión Actual v0.${currentRequirement.versionHistory.length + 1}`}>
                     <div>
+
                         <p><strong>ID:</strong> {currentRequirement.requirementID}</p>
                         {currentRequirement.type === 'Functional' && (
                             <p><strong>Nombre:</strong> {currentRequirement.name}</p>
@@ -130,7 +131,7 @@ const historyVersions = () => {
                         )}
                         {currentRequirement.observation && (
                             <p><strong>Observación:</strong> {currentRequirement.observation}</p>)}
-                        {currentRequirement.elicitationTechnique.documents && currentRequirement.type === 'Functional' &&  (
+                        {  currentRequirement.type === 'Functional' && currentRequirement.elicitationTechnique.documents && (
                             <div><strong>Documento de elicitación:</strong> {renderDocuments(currentRequirement.elicitationTechnique.documents)}</div>
                         )}
                     </div>
