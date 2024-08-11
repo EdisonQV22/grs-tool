@@ -281,7 +281,8 @@ const Dashboard = () => {
                     <div className="flex justify-content-between mb-3">
                         <div>
                             <span className="block text-500 font-medium mb-3">Informes generados</span>
-                            <div className="text-900 font-medium text-xl">{totalReports}</div>
+                            {/* <div className="text-900 font-medium text-xl">{totalReports}</div> */}
+                            <div className="text-900 font-medium text-xl">0</div>
                         </div>
                         <div className="flex align-items-center justify-content-center bg-cyan-100 border-round" style={{ width: '2.5rem', height: '2.5rem' }}>
                             <i className="pi pi-inbox text-cyan-500 text-xl" />

@@ -79,18 +79,18 @@ const createRolesDefault = async () => {
 }   
 
 // Inicialización de contadores para proyectos existentes
-const initializeProjectCounters = async () => {
-    try {
-        const projects = await Project.find();
-        for (const project of projects) {
-            await initializeCounter(project._id, 'Functional');
-            await initializeCounter(project._id, 'NonFunctional');
-        }
-        console.log('Contadores inicializados correctamente');
-    } catch (error) {
-        console.error('Error inicializando contadores:', error);
-    }
-}
+ const initializeProjectCounters = async () => {
+     try {
+         const projects = await Project.find();
+         for (const project of projects) {
+             await initializeCounter(project._id, 'Functional');
+             await initializeCounter(project._id, 'NonFunctional');
+         }
+         console.log('Contadores inicializados correctamente');
+     } catch (error) {
+         console.error('Error inicializando contadores:', error);
+     }
+ }
 
 //Inicializacion de la base de datos
 const initDB = async () => {
