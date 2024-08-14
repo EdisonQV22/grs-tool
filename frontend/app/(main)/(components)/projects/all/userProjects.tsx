@@ -11,13 +11,50 @@ import { InputText } from 'primereact/inputtext';
 import { FilterMatchMode } from 'primereact/api';
 import { useRouter } from 'next/navigation';
 import { Calendar } from 'primereact/calendar';
+import { Dialog } from 'primereact/dialog';
+import TemplateIEEE830 from '../../documents-ers/templateIEEE830';
+import { PDFDownloadLink } from '@react-pdf/renderer';
+import { PDFViewer } from '@react-pdf/renderer';
 interface Project {
     _id: string,
     nameProject: string,
     objGeneral: string,
-    objEspecific: string,
+    objSpecific: string,
     created: Date,
     endDate: Date
+}
+
+interface ProjectData {
+    _id: string;
+    nameProject: string;
+    objGeneral: string;
+    objSpecific: string;
+    created: Date;
+    endDate: Date;
+    user: string;  // O el tipo que corresponda
+    actors: Actor[];  // Ajusta el tipo según lo necesario
+    requirements: Requirement[];  // Ajusta el tipo según lo necesario
+}
+interface Actor {
+    name: string;
+    description: string;
+}
+interface Requirement {
+    _id: string;
+    requirementID: string;
+    description: string;
+    priority: string;
+    state: string;
+    projectId: string;
+    type: string;
+    elicitationTechnique: {
+        name: string;
+        documents?: string[];
+    };
+    actors: string[];
+    qualityAttribute: {
+        name: string;
+    };
 }
 
 interface CustomFilterMeta extends DataTableFilterMeta {
@@ -36,9 +73,14 @@ const UserProjectsTable: React.FC<UserProjectsTableProps> = ({ projects, onDelet
         nameProject: { value: null, matchMode: FilterMatchMode.CONTAINS },
     });
     const [globalFilterValue, setGlobalFilterValue] = useState<string>('');
-    const [startDate, setStartDate] = useState<Date |null>(null);
-    const [endDate, setEndDate] = useState<Date |null>(null);
-    const [filteredProjects, setFilteredProjects]= useState<Project[]>(projects);
+    const [startDate, setStartDate] = useState<Date | null>(null);
+    const [endDate, setEndDate] = useState<Date | null>(null);
+    const [filteredProjects, setFilteredProjects] = useState<Project[]>(projects);
+    const [documentType, setDocumentType] = useState<string>('');
+    const [isDialogVisible, setIsDialogVisible] = useState(false);
+    const [isPreviewModalVisible, setIsPreviewModalVisible] = useState(false);
+    const [selectedProject, setSelectedProject] = useState<ProjectData | null>(null);
+    const [showPDFPreview, setShowPDFPreview] = useState(false);
     const toast = useRef<Toast>(null);
     const router = useRouter();
     useEffect(() => {
@@ -57,11 +99,11 @@ const UserProjectsTable: React.FC<UserProjectsTableProps> = ({ projects, onDelet
                 throw new Error("Token not found");
             }
             await api.delete(`projects/delete/${_id}`,
-                { 
+                {
                     headers: {
                         'Authorization': `Bearer ${token}`
                     }
-                 }
+                }
             );
             onDeleteProject(_id);
             toast.current?.show({ severity: 'info', summary: '', detail: 'Proyecto dado de baja', life: 3000 })
@@ -92,7 +134,46 @@ const UserProjectsTable: React.FC<UserProjectsTableProps> = ({ projects, onDelet
             reject
         })
     }
+    //Generar documentos ERS
+    const handleGenerateDocument = async(project: Project) => {
+        try {
+            const token= getToken();
+            if (!token) {
+                throw new Error("Token not found");
+            }
+            const response = await api.get<ProjectData>(`projects/${project._id}/requirements`, {
+                headers: {
+                    'Authorization': `Bearer ${token}`}
+            });
 
+            setSelectedProject(response.data);
+            setIsDialogVisible(true);
+        } catch (error) {
+            
+        }
+        
+        
+    }
+    const [isPreviewVisible, setIsPreviewVisible] = useState(false);
+    const handleDocumentTypeSelection = (type: string) => {
+        setDocumentType(type);
+        setIsPreviewModalVisible(true);  // Mostrar el modal de previsualización
+    }
+
+    const closePreviewModal = () => {
+        setIsPreviewModalVisible(false);
+    }
+
+    const generateDocument = () => {
+        if (documentType && selectedProject) {
+            setIsDialogVisible(false);
+            setIsPreviewVisible(true);
+            // toast.current?.show({ severity: 'info', summary: '', detail: `Documento ERS (${documentType}) generado`, life: 3000 });
+            // setIsDialogVisible(false);
+        } else {
+            toast.current?.show({ severity: 'warn', summary: '', detail: 'Debes seleccionar un tipo de documento', life: 3000 });
+        }
+    }
     //ACCIONES DE PROYECTO
     const actionProyectTemplate = (rowData: Project) => {
         return (
@@ -117,16 +198,19 @@ const UserProjectsTable: React.FC<UserProjectsTableProps> = ({ projects, onDelet
                     style={{
                         margin: '5px'
                     }}></Button>
-                
-                {/* <Button icon='pi pi-file-pdf' className='p-button-rounded p-button-info p-mr-2'
+
+                <Button icon='pi pi-file-pdf' className='p-button-rounded p-button-info p-mr-2'
                     tooltip='Generar Documento ERS'
                     tooltipOptions={{ style: { width: '220px' } }}
-                    rounded text raised onClick={() => confirm1(rowData._id)}
+                    rounded
+                    text
+                    raised
+                    onClick={() => handleGenerateDocument(rowData)}
                     size='small'
                     style={{
                         margin: '3px',
                         color: 'red'
-                    }}></Button> */}
+                    }}></Button>
                 <Button icon='pi pi-trash' className='p-button-rounded p-button-info p-mr-2'
                     tooltip='Dar de baja el proyecto'
                     tooltipOptions={{ style: { width: '200px' } }}
@@ -149,18 +233,18 @@ const UserProjectsTable: React.FC<UserProjectsTableProps> = ({ projects, onDelet
         console.log('filters value: ', value);
         console.log('update value: ', _filters);
     };
-    const handleSearch = ()=>{
-        if(startDate && endDate){
+    const handleSearch = () => {
+        if (startDate && endDate) {
             const start = new Date(startDate);
             const end = new Date(endDate);
 
-            const filtered = projects.filter(project =>{
+            const filtered = projects.filter(project => {
                 const createdDate = new Date(project.created);
                 return createdDate >= start && createdDate <= end;
             });
 
             setFilteredProjects(filtered);
-        }else{
+        } else {
             setFilteredProjects(projects);
         }
     }
@@ -171,29 +255,29 @@ const UserProjectsTable: React.FC<UserProjectsTableProps> = ({ projects, onDelet
                 justifyContent: 'space-between', alignItems: 'center'
             }}>
                 <div className="" style={{
-                    display: 'flex', alignItems: 'center' 
+                    display: 'flex', alignItems: 'center'
                 }}>
-                    <span className="p-float-label" 
-                    style={{ 
-                        marginRight: '1rem',
-                        width: '8.45rem', 
+                    <span className="p-float-label"
+                        style={{
+                            marginRight: '1rem',
+                            width: '8.45rem',
                         }}>
-                        <Calendar id="startDate" value={startDate} onChange={(e) => setStartDate(e.value||null)} dateFormat="dd/mm/yy" />
-                        <label htmlFor="startDate" style={{                            
+                        <Calendar id="startDate" value={startDate} onChange={(e) => setStartDate(e.value || null)} dateFormat="dd/mm/yy" />
+                        <label htmlFor="startDate" style={{
                         }}>Fecha de inicio</label>
                     </span>
-                    <span className="p-float-label" 
-                    style={{ 
-                        marginRight: '1rem',
-                        width: '7.75rem' 
+                    <span className="p-float-label"
+                        style={{
+                            marginRight: '1rem',
+                            width: '7.75rem'
                         }}>
-                        <Calendar id="endDate" value={endDate} onChange={(e) => setEndDate(e.value||null)} dateFormat="dd/mm/yy" />
+                        <Calendar id="endDate" value={endDate} onChange={(e) => setEndDate(e.value || null)} dateFormat="dd/mm/yy" />
                         <label htmlFor="endDate">Fecha final</label>
                     </span>
                     <Button label="Filtrar" icon="pi pi-filter" onClick={handleSearch} style={{
                         backgroundColor: 'var(--surface-900)',
                         border: 'none',
-                    }}/>
+                    }} />
                 </div>
                 <span className="p-input-icon-left">
                     <i className="pi pi-search" />
@@ -210,13 +294,70 @@ const UserProjectsTable: React.FC<UserProjectsTableProps> = ({ projects, onDelet
         <div>
             <Toast ref={toast}></Toast>
             <ConfirmDialog />
+            <Dialog header="Selecciona el tipo de documento ERS" visible={isDialogVisible} style={{ width: '30vw' }} modal onHide={() => setIsDialogVisible(false)}>
+                <div style={{
+                    alignContent: 'center',
+                    display: 'flex',
+                    justifyContent: 'center',
+                }}>
+                    <Button label="IEEE 830" onClick={() => handleDocumentTypeSelection('Formato IEEE 830')} className={documentType === 'Formato IEEE 830' ? 'p-button-success' : ''} style={{
+                        marginRight: '10px',
+                        backgroundColor: 'var(--green-600)',
+                        border: 'none',
+                    }} />
+                    <Button label="ISO/IEC 29148" onClick={() => handleDocumentTypeSelection('ISO/IEC 29148')} className={documentType === 'ISO/IEC 29148' ? 'p-button-success' : ''}
+                        style={{
+                            backgroundColor: 'var(--green-600)',
+                            border: 'none',
+                        }} />
+                </div>
+            </Dialog>
+            {/* Previsualización del PDF */}
+            {/* Modal de previsualización del PDF */}
+            <Dialog header="Previsualización del Documento" visible={isPreviewModalVisible} style={{ width: '80vw', height: '80vh' }} modal onHide={closePreviewModal}>
+                {selectedProject && documentType && (
+                    <PDFViewer style={{ width: '100%', height: '100%' }}>
+                        <TemplateIEEE830 projectData={selectedProject} />
+                    </PDFViewer>
+                )}
+                <div style={{ marginTop: '10px', textAlign: 'center' }}>
+                    {documentType === 'Formato IEEE 830' && selectedProject && (
+                        <PDFDownloadLink className='p-button pi pi-file-pdf'
+                        document={<TemplateIEEE830 projectData={selectedProject} />}
+                        fileName="ERS_IEEE830.pdf"
+                        style={{
+                            backgroundColor: 'var(--red-600)',
+                            border: 'none',
+                        }}
+                    >
+                        {({ blob, url, loading, error }) =>
+                            loading ? "Generando documento..." : "Descargar PDF"
+                        }
+                    </PDFDownloadLink>
+                    )}
+                    {documentType === 'ISO/IEC 29148' && selectedProject && (
+                        <PDFDownloadLink className='p-button pi pi-file-pdf'
+                            style={{
+                                backgroundColor: 'var(--red-600)',
+                                border: 'none',
+                            }}
+                            document={<TemplateIEEE830 projectData={selectedProject} />}
+                            fileName="ERS_ISO/IEC_29148.pdf"
+                        >
+                            {({ blob, url, loading, error }) =>
+                                loading ? "Generando documento..." : "Descargar PDF"
+                            }
+                        </PDFDownloadLink>
+                    )}
+                </div>
+            </Dialog>
             <div style={{
                 fontSize: '1.15rem',
                 marginTop: '1rem',
                 marginLeft: '1rem',
                 fontWeight: 'bold',
                 marginBottom: '-0.75rem'
-            }}>Filtrar por fechas</div> 
+            }}>Filtrar por fechas</div>
             <DataTable value={filteredProjects}
                 paginator
                 rows={10}

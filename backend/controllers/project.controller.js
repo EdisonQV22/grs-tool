@@ -287,4 +287,27 @@ ProjectController.deleteActor = async (req, res) => {
     }
 };
 
+//Obtener todos los datos de un proyecto
+ProjectController.getAllProjectData = async (req, res) => {
+    try {
+        const { projectId } = req.params;
+        
+        // Buscar el proyecto por ID y popular los requisitos
+        const project = await Project.findById(projectId).populate('requirements');
+        
+        // Verificar si el proyecto existe
+        if (!project) {
+            return res.status(404).json({ message: 'Project not found' });
+        }
+        
+        // Enviar respuesta con los datos del proyecto
+        return res.status(200).json(project);
+        
+    } catch (error) {
+        // Manejo de errores
+        return res.status(500).json({ message: 'Error retrieving project data', error });
+    }
+};
+
+
 module.exports = ProjectController;
