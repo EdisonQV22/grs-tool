@@ -61,7 +61,7 @@ const Projects = () => {
         _id: string,
         nameProject: string,
         objGeneral: string,
-        objEspecific: string,
+        objSpecific: string,
         created: Date,
         endDate: Date
     }

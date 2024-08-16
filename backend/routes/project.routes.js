@@ -11,7 +11,7 @@ router.post('/create', ValidateAuth.authRequired, ProjectController.createProjec
 router.put('/update/:id', ValidateAuth.authRequired, ProjectController.updateProject); //Actualizar un proyecto
 router.delete('/delete/:id', ValidateAuth.authRequired, ProjectController.deleteProject); //Eliminar un proyecto (desactivar)
 router.get('/user/:userID/requirements', ValidateAuth.authRequired,ProjectController.getAllRequirementsOfUser); //Obtener todos los requisitos de los proyectos del usuario
-
+router.get('/:projectId/requirements', ValidateAuth.authRequired, ProjectController.getAllProjectData); //Obtener todos los requisitos de un proyecto
 //Rutas para actores
 router.post('/:id/create-actor', ValidateAuth.authRequired, ProjectController.createActor); //Crear actor
 router.get('/:id/all-actors', ValidateAuth.authRequired, ProjectController.getActors);//Obtener todos los actores de un proyecto
