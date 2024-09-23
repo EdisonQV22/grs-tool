@@ -5,7 +5,6 @@ export const setToken =(token)=>{
 }
 export const getToken = () => {
     const token = Cookies.get('token');
-    console.log("Token desde la cookie:", token);
     return Cookies.get('token');
 };
 export const removeToken =()=>{

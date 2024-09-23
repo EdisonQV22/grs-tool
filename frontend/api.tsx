@@ -4,7 +4,6 @@ export const API_URL = process.env.NEXT_PUBLIC_API_URL;
 const getToken = () => {
     if (typeof window !== 'undefined') {
         const token= localStorage.getItem('token');
-        console.log('token en api:',token);
         return token;
     }
     return null;

@@ -48,22 +48,14 @@ const LoginPage = () => {
             { withCredentials: true });
             console.log('Respuesta del login:', response);
             const token = response.data.token;
-            if(token){
-                Cookies.set('token', token, { path: '/' });
-            console.log('Redirigiendo a:', returnUrl);
-            router.push(returnUrl);
-            }
             
-            // console.log('token:', token);
-            // if (token) {
-            //         Cookies.set('token', token, { path: '/' });
-            //         console.log('Redirigiendo a:', returnUrl);
-            //         router.push(returnUrl);
-
-            // } else {
-            //     setErrorMessage('Error: token no recibido');
-            //     console.log('Token not found');
-            // }
+            console.log('token:', token);
+            if (token) {
+                Cookies.set('token', token, { path: '/' });
+                console.log('Token que se esta enviando:', token);
+                console.log('Redirigiendo a:', returnUrl);
+                router.push(returnUrl); // Aquí se redirige al returnUrl después de iniciar sesión
+            }
 
         } catch (error) {
             setErrorMessage('Error: revise sus credenciales');

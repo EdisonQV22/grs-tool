@@ -31,18 +31,16 @@ const AppTopbar = forwardRef<AppTopbarRef>((props, ref) => {
                 console.log('No existe token');
                 throw new Error('Token not found');
             }
-            console.log("Token en el encabezado:", `Bearer ${token}`);
             const response = await api.get('/users/user-profile', {
                 headers: {
                     'Authorization': `Bearer ${token}`
                 }
             });
-            console.log('probbando solicitud: ', response);
             const userData = response.data;
             const date = new Date(userData.bornDate);
             setUserName(`${userData.firstName} ${userData.lastName}`);
         } catch (error) {
-            console.log('error en apptobar')
+            console.log('error en apptobar', error);
             console.error('Profile user error:', error);
         }
     };
@@ -126,7 +124,7 @@ const AppTopbar = forwardRef<AppTopbarRef>((props, ref) => {
                         position: 'absolute',
                         marginTop: '2.5rem',
                         marginLeft: '1rem',
-                        width: '6rem',
+                        width: '8rem',
                         fontSize: '0.95rem',
                         overflow: 'hidden',       // Oculta el contenido desbordado
                         textOverflow: 'ellipsis', // Muestra puntos suspensivos (...)
