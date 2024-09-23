@@ -11,6 +11,14 @@ import { DataTable } from 'primereact/datatable';
 import { Column } from 'primereact/column';
 import { Tooltip } from 'primereact/tooltip';
 
+interface DecodedToken{
+    userId: string;
+    projectRoleId: string;
+    role: string;
+    exp: number;
+    userRoleId: string;
+}
+
 interface User {
     _id: string;
     email: string;

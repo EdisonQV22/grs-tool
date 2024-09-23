@@ -20,11 +20,9 @@ ProjectController.getProjects = async (req, res) => {
 //Metodo para obtener todos los proyectos del usuario
 ProjectController.getProjectsByUser = async (req, res) => {
     try {
-        console.log('si estoy aqui');
-        const projects = await Project.find({ user: req.user.id }).populate('requirements');
+        const projects = await Project.find({ user: req.user.id }).populate('requirements').lean();
         res.json(projects);
     } catch (error) {
-        console.log('si estoy aca');
         res.status(500).json({
             message: 'Error al obtener proyectos del usuario'
         });
@@ -34,17 +32,18 @@ ProjectController.getProjectsByUser = async (req, res) => {
 //Metodo para obtener un proyecto por su ID
 ProjectController.getProject = async (req, res) => {
     try {
+        console.log('ID del proyecto:', req.params.id);
         const project = await Project.findById(req.params.id).populate('requirements');
         if (!project) {
             return res.status(404).json({
-                'error': 'Proyecto no encontrado'
+                'error': 'Proyecto no encontrado por ID'
             });
         } else {
             return res.json(project);
         }
     } catch (error) {
         res.status(500).json({
-            message: 'Error al obtener el proyecto'
+            message: 'Error al obtener el proyecto por ID'
         });
     }
 };
@@ -175,6 +174,7 @@ ProjectController.deleteProject = async (req, res) => {
 ProjectController.getAllRequirementsOfUser = async (req, res) => {
     try {
         const userId = req.params.userId;
+        console.log('ESTOY AQUI EN GETALLREQUIREMENTSOFUSER');
         const projects = await Project.find({ user: userId, active: true }).select('_id');
 
         if (!projects.length) {
@@ -184,7 +184,7 @@ ProjectController.getAllRequirementsOfUser = async (req, res) => {
         }
         const projectIds = projects.map(project => project._id);
         const requirements = await Requirement.find({ project: { $in: projectIds } });
-
+        console.log('Requisitos:', requirements);
         res.status(200).json(requirements);
     } catch (error) {
         res.status(500).json({

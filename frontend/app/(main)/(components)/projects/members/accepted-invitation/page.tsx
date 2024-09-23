@@ -10,13 +10,7 @@ import { useSearchParams } from 'next/navigation';
 import { jwtDecode } from 'jwt-decode';
 import { Toast } from 'primereact/toast';
 import { relative } from 'path';
-interface DecodedToken {
-    userId: string;
-    projectRoleId: string;
-    role: string;
-    exp: number;
-    userRoleId: string;
-}
+
 interface Project {
     _id: string,
     nameProject: string,
@@ -25,41 +19,26 @@ interface Project {
 const AcceptedInvitation: React.FC = () => {
     const [project, setProject] = useState<Project | null>(null);
     const [userRole, setUserRole] = useState('');
-    const [decodedToken, setDecodedToken] = useState<DecodedToken | null>(null);
     const searchParams = useSearchParams();
     const token = searchParams.get('token');
     const toast = useRef<Toast>(null);
     const router = useRouter();
 
+    const decodeToken = (token: string) => {
+        try {
+          const decoded = jwtDecode(token);
+          console.log('Decoded Token:', decoded);
+          return decoded;
+        } catch (error) {
+          console.error('Error decoding token:', error);
+          return null;
+        }
+      };
     useEffect(() => {
         const storedToken = getToken();
-        if (!storedToken) {
-            // Redirige a la página de inicio de sesión si no hay token
-            router.push(`/?returnUrl=${encodeURIComponent(window.location.href)}`);
-        } else {
-            try {
-                const decodedStoredToken = jwtDecode<DecodedToken>(storedToken);
-                console.log('Token decodificado almacenado:', decodedStoredToken); // Log para verificar el token decodificado
-                if (typeof token === 'string') {
-                    const decoded = jwtDecode<DecodedToken>(token);
-                    console.log('Token decodificado del parámetro:', decoded); // Log para verificar el token decodificado del parámetro
-                    if (decodedStoredToken.userId !== decoded.userId) {
-                        console.log('Los IDs de usuario no coinciden, redirigiendo al login');
-                        removeToken();
-                        router.push(`/?returnUrl=${encodeURIComponent(window.location.href)}`);
-                    }else{
-                        setDecodedToken(decoded);
-                        console.log('Información decodificada:', decoded);
-                        fetchProject(decoded.projectRoleId);
-                        console.log('user roleee: ', decoded.userRoleId);
-                        setUserRole(decoded.userRoleId);
-                    }
-                }
-            } catch (error) {
-                console.error('Error al decodificar el token:', error);
-            }
-        }
-    }, [token]);
+        console.log('token obtenido:', storedToken); // Log para verificar el token almacenado
+        
+    },);
     useEffect(() => {
         console.log('User Role:', userRole);
     }, [userRole]);
@@ -100,21 +79,7 @@ const AcceptedInvitation: React.FC = () => {
     console.log('Nombre del proyecto:', project?.nameProject);
     //Aceptar invitación
     const handleAcceptInvitation = async () => {
-        try {
-            if (decodedToken) {
-                const response = await api.get(`/invitations/accept-invitation/${token}`, {
-                    headers:{
-                        'Authorization': `Bearer ${token}`
-                    }
-                });
-                console.log('Invitación aceptada:', response.data);
-            }
-            if (toast.current) {
-                toast.current.show({ severity: 'success', summary: '¡Éxito!', detail: '¡Te has agregado exitosamente al proyecto!', life: 3000 });
-            }
-        } catch (error) {
-            console.error('Error al aceptar la invitación:', error);
-        }
+
     }
 
     return (

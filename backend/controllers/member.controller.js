@@ -13,22 +13,6 @@ const {
 } = require("../lib/invitation");
 const generateInvitationEmailTemplate = require("../templates/invitationTemplateEmail");
 
-//Funcion para envío de correo v1
-// async function sendMemberEmail(to, subject, emailHtml) {
-//   const mailOptions = {
-//     from: process.env.EMAIL_USER,
-//     to: to,
-//     subject: subject,
-//     html: emailHtml,
-//   };
-//   try {
-//     let info= await transporter.sendMail(mailOptions);
-//     console.log('Correoooo enviado: %s', info.messageId)
-//   } catch (error) {
-//     console.error('Error al enviar el correo: ',error);
-//   }
-  
-// }
 const transporter = nodemailer.createTransport({
   host: "smtp.gmail.com",
   port: 587,
@@ -114,7 +98,8 @@ MemberController.addMember = async (req, res) => {
     const userName = user.firstName;
     const projectRoleName = projectRole.name;
     //Enlace de invitación
-    const invitationLink = `${process.env.FRONTEND_APP}/projects/members/accepted-invitation?token=${token}`;
+    const returnUrl= encodeURIComponent(`${process.env.FRONTEND_APP}/projects/members/accepted-invitation`);
+    const invitationLink = `${process.env.FRONTEND_APP}/projects/members/accepted-invitation?token=${token}&returnUrl=${returnUrl}`;
     //Generar correo de invitación
     const emailHtml = generateInvitationEmailTemplate(
       userName,

@@ -1,16 +1,34 @@
 import React from "react";
-import { Page, Text, View, Document, StyleSheet, PDFViewer, PDFDownloadLink } from "@react-pdf/renderer";
-
+import { Page,Font, Image, Text, View, Document, StyleSheet, PDFViewer, PDFDownloadLink } from "@react-pdf/renderer";
+Font.registerHyphenationCallback(word => [word]);
+//Importar fuentes
+Font.register({
+  family: "Montserrat",
+  fonts: [
+    { src: '/fonts/Montserrat-Regular.ttf', fontWeight: 'normal' }, // Regular
+    { src: '/fonts/Montserrat-SemiBold.ttf', fontWeight: 600 }, // Semi-Bold
+    { src: '/fonts/Montserrat-Bold.ttf', fontWeight: 'bold' }, // Bold
+    { src: '/fonts/Montserrat-Italic.ttf', fontStyle: 'italic' }, // Italic
+    { src: '/fonts/Montserrat-BoldItalic.ttf', fontWeight: 'bold', fontStyle: 'italic' }, // Bold Italic
+  ],
+});
 // Estilos para el documento PDF
 const styles = StyleSheet.create({
   page: {
     padding: 30,
   },
   title: {
-    fontSize: 14,
-    textAlign: "center",
-    color: "#OOOOOO",
+    fontSize: 16,
+    fontFamily: "Montserrat",
+    fontWeight: 600,
+    textAlign: "right",
+    alignContent: "flex-end",
+    justifyContent: "flex-end",
+    alignItems: "flex-end",
+    color: "#605F5E",
     marginBottom: 20,
+    marginHorizontal: 200,
+    width:310,
   },
   section: {
     margin: 10,
@@ -18,14 +36,42 @@ const styles = StyleSheet.create({
     flexGrow: 1,
   },
   sectionTitle: {
-    fontSize: 20,
-    color: "#1F618D",
+    fontSize: 18,
+    fontWeight:400,
+    fontFamily: "Montserrat",
+    color: "#605F5E",
+    textAlign:"right",
+    marginRight: 20,
+    paddingLeft:100,
+    marginTop: 20,
     marginBottom: 10,
+    nowrap: true,
+
   },
   text: {
     fontSize: 12,
     color: "#424949",
     marginBottom: 10,
+  },
+  header: {
+    fontSize: 12,
+    marginBottom: 20,
+    //textAlign: 'center',
+    color: 'grey',
+  },
+  image: {
+    marginVertical: 15,
+    marginHorizontal: 100,
+    width: 150,
+    height: 50,
+    paddingLeft: -50,
+  },
+  image2: {
+    marginVertical: 15,
+    width: 150,
+    height: 50,
+    alignSelf: 'flex-end',
+    
   },
 });
 //Definición de la interfaz de actores
@@ -89,12 +135,18 @@ interface TemplateIEEE830Props {
 const TemplateIEEE830: React.FC<TemplateIEEE830Props> = ({ projectData }) => (
   <Document>
     <Page size="A4" style={styles.page}>
+      <Text style={styles.header} fixed>
+      <Image
+        style={styles.image}
+        src="/layout/images/logo_unl-dark.png"
+        />
+      </Text>
       <Text style={styles.title}>
-        Documento de Especificación de Requisitos de Software
+      [Documento de Especificación de Requisitos de Software - ISO 830]
       </Text>
       
       <Text style={styles.sectionTitle}>
-        Nombre del Proyecto: {projectData.nameProject}
+        {projectData.nameProject}
       </Text>
       <Text style={styles.text}>
         Objetivo General: {projectData.objGeneral}
