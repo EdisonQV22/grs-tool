@@ -166,14 +166,6 @@ RequirementController.createRequirement = async (req, res) => {
           message: "Proyecto no encontrado",
         });
       }
-
-      // const counter= await initializeCounter.findByIdAndUpdate(
-      //   `${projectId}_${type === 'Functional' ? 'RF' : 'RNF'}`,
-      //   { $inc: { sequence_value: 1 } },
-      //   { new: true, upsert: true}
-      // )
-
-      // const requirementId = `${type === 'Functional' ? 'RF' : 'RNF'}${counter.sequence_value.toString().padStart(3, '0')}`;
       const projectID= project._id;
       console.log("projectId._id: ", project._id);
       await initializeCounter(projectID, type);
@@ -181,9 +173,12 @@ RequirementController.createRequirement = async (req, res) => {
       let requirement;
       if (type === "Functional") {
         console.log("Archivos subidos: ", req.files);
+        // const documents = req.files.map(file =>{
+        //   console.log("Archivo: ", file);
+        //   return file.url;
         const documents = req.files.map(file =>{
           console.log("Archivo: ", file);
-          return file.url;
+          return `/uploads/${file.filename}`;
         });
         console.log("Documentos asignados: ", documents);
         requirement = new FunctionalRequirement({

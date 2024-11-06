@@ -15,6 +15,7 @@ import { Button } from 'primereact/button';
 import { Calendar } from 'primereact/calendar';
 import { addLocale } from 'primereact/api';
 import { Nullable } from "primereact/ts-helpers";
+import { Chips } from 'primereact/chips';
 interface Actor {
     name: string;
     description: string;
@@ -28,6 +29,9 @@ interface Project {
     created?: Date | null;
     endDate?: Date | null;
     actors: Actor[];
+    perspective: string;
+    functions: string[];
+    limitations: string[];
 }
 addLocale('es', {
     firstDayOfWeek: 1,
@@ -51,6 +55,7 @@ const UserProject = () => {
     const [displayModal, setDisplayModal] = useState(false);
     const [isEditing, setIsEditing] = useState(false);
     const [editedProject, setEditedProject] = useState<Project | null>(null);
+    const [showProjectInfo, setShowProjectInfo] = useState(false);
     const toast = useRef<Toast>(null);
     useEffect(() => {
         if (projectId) {
@@ -93,6 +98,17 @@ const UserProject = () => {
         <Tag key={actor.name} value={actor.name} className='mr-2'></Tag>
     ));
 
+    const handleEditClick = () => {
+        setIsEditing(true);
+    }
+
+    const handleChipsChange = (name: string, value: Nullable<string[]>) => {
+        setEditedProject((prev) => ({
+            ...prev!,
+            [name]: value
+        }));
+    };
+
     const handleActorCreated = async () => {
         setShowSuccessMessage(true);
         setTimeout(() => {
@@ -104,9 +120,6 @@ const UserProject = () => {
 
 
 
-    }
-    const handleEditClick = () => {
-        setIsEditing(true);
     }
     const handleSaveClick = async () => {
         if (editedProject) {
@@ -160,6 +173,11 @@ const UserProject = () => {
             });
         }
     }
+
+    const handleToggleInfo = () => {
+        setShowProjectInfo(!showProjectInfo);
+    }
+
     return (
         <div className="grid">
             <div className="col-12" style={{
@@ -199,241 +217,241 @@ const UserProject = () => {
                                 transition: 'background-color 0.3s ease',
                                 backgroundColor: 'white',
                                 border: 'none',
-                                marginTop: '-10px', // Ajusta según sea necesario
+                                marginTop: '-10px',
                             }}
                         ></i>
-                    </div>
-                    <h5 style={{
-                        marginBottom: '10px',
-                        fontSize: '26px',
-                    }}>Detalles del proyecto
-                        <Tooltip target=".custom-target-icon" />
-                        <div
-                            className='custom-target-icon'
-                            data-pr-tooltip='Actualizar información'
-                            data-pr-position="mouse"
-                            onClick={handleEditClick}
-                            style={{
-                                display: 'inline-flex',
-                                alignItems: 'center',
-                                justifyContent: 'center',
-                                fontSize: '1.8rem',
-                                color: 'rgba(0,0,0,0.9)',
-                                transition: 'background-color 0.3s ease',
-                                backgroundColor: 'white',
-                                border: 'none',
-                                marginTop: '-10px',
-                                width: '40px',
-                                height: '40px',
-                                cursor: 'pointer'
-                            }}
-                        >
-                            <i
-                                className="pi pi-pencil custom-target-icon"
-                                style={{
-                                    fontSize: '1rem',
-                                    color: 'rgba(0,0,0.9,0.9)',
-                                    transition: 'background-color 0.3s ease',
-                                    backgroundColor: 'white',
-                                    border: 'none',
-                                    marginLeft: '10px',
-                                }}
-                            ></i>
-                        </div>
-                    </h5>
-                    {/* Crear nuevo actor */}
-                    <div className="col-12 lg:co-6 xl:col-3">
-                        <div className="card mb-0 cursor-pointer shadow-5"
-                            onClick={showDialog}
-                            style={{
-                                backgroundColor: 'var(--blue-900)',
-                                transition: 'background-color 0.3s ease',
-                                justifyContent: 'right',
-                                width: '225px',
-                                display: 'flex',
-                                height: '3rem ',
-                                marginLeft: '30rem',
-                                position: 'absolute',
-                                marginTop: '-3.25rem',
-                                paddingBottom: '2.5rem'
-                            }}
-                        >
-                            <div className="flex align-items-center justify-content-center" style={{
-                                height: '1.5rem'
-                            }}>
-                                <div>
-                                    <span className="block font-medium mb-3"
-                                        style={{
-                                            color: 'white',
-                                            fontWeight: 'bold'
-                                        }}>Crear nuevo actor</span>
-                                </div>
-                                <div className="flex align-items-center justify-content-center border-round" style={{ width: '2.5rem', height: '2.5rem' }}>
-                                    <i className="pi pi-plus text-green-500"
-                                        style={{
-                                            fontSize: '1.7rem',
-                                            marginTop: '-1rem',
-                                            alignContent: 'center'
-                                        }} />
-                                </div>
-                            </div>
-                        </div>
-                        {/* MODAL PARA CREAR NUEVO PROYECTO */}
-                        <Dialog
-                            visible={displayModal}
-                            onHide={hideDialog}
-                            header="Crear nuevo actor"
-                            modal
-                            focusOnShow={false}
-                            contentStyle={{ overflow: 'auto' }}
-                        >
-                            <ActorsPage projectId={project._id} onCancel={hideDialog} onActorCreated={handleActorCreated} />
-
-                        </Dialog>
-                    </div>
-                    <div className="col-12 lg:co-6 xl:col-3">
-                        <div className="card mb-0 cursor-pointer shadow-5"
-                            onClick={handleManageRequirements}
-                            style={{
-                                backgroundColor: 'var(--green-500)',
-                                transition: 'background-color 0.3s ease',
-                                justifyContent: 'right',
-                                width: '225px',
-                                display: 'flex',
-                                height: '3rem ',
-                                marginLeft: '46rem',
-                                position: 'absolute',
-                                marginTop: '-4.25rem',
-                                paddingBottom: '2.5rem'
-                            }}
-                        >
-                            <div className="flex align-items-center justify-content-center" style={{
-                                height: '1.5rem'
-                            }}>
-                                <div>
-                                    <span className="block font-medium mb-3"
-                                        style={{
-                                            color: 'white',
-                                            fontWeight: 'bold'
-                                        }}>Gestionar requisitos</span>
-                                </div>
-                                <div className="flex align-items-center justify-content-center border-round" style={{ width: '2.5rem', height: '2.5rem' }}>
-                                    <i className="pi pi-plus text-red-500"
-                                        style={{
-                                            fontSize: '1.7rem',
-                                            marginTop: '-1rem',
-                                            alignContent: 'center'
-                                        }} />
-                                </div>
-                            </div>
-                        </div>
                     </div>
                     <div className='flex flex-wrap' style={{
                         paddingTop: '0.5rem'
                     }}>
 
                     </div>
-                    <div className="p-fluid formgrid grid">
-                        <Fieldset className="field col-12 " legend='Nombre'>
-                            {isEditing ? (
-                                <InputText
-                                    type="text"
-                                    name='nameProject'
-                                    value={editedProject?.nameProject || ''}
-                                    onChange={handleInputChange}
+                    <div className="card" style={{
+                        marginTop: '-0.5rem',
+                    }}>
+                        <Tooltip target=".custom-target-icon" />
+                        <h5 style={{
+                            marginBottom: '15px',
+                            fontSize: '24px',
+                            justifyContent: 'center',
+                            alignContent: 'center',
+                            display: 'flex',
+                            fontWeight: 'bold'
+                        }}
+                        >{project.nameProject}
+                        </h5>
 
-                                />
-                            ) : (
-                                <p className='m-0'
-                                >{project.nameProject}</p>
-                            )}
-                        </Fieldset>
+                        <div className="flex flex-row flex-wrap">
+                            {/* <Button
+                                label={showProjectInfo ? 'Ocultar detalles del proyecto' : 'Mostrar detalles del proyecto'}
+                                icon={showProjectInfo ? 'pi pi-eye-slash' : 'pi pi-eye'}
+                                onClick={handleToggleInfo}
+                                className="p-button-text p-button-plain"
+                                style={{
+                                    backgroundColor: 'var(--bluegray-500)',
+                                    color: 'white',
+                                    fontWeight: 'bold',
+                                    fontSize: '0.9rem',
+                                    margin: '12px',
+                                    width: '22%'
+                                }}
+                            /> */}
+                            <Button
+                                label="Actualizar información"
+                                icon="pi pi-pencil"
+                                onClick={handleEditClick}
+                                className="p-button-text p-button-plain"
+                                style={{
+                                    backgroundColor: 'var(--blue-600)',
+                                    color: 'white',
+                                    fontWeight: 'bold',
+                                    fontSize: '0.9rem',
+                                    margin: '12px',
+                                }}
+                            />
+                            <Button
+                                label="Crear nuevo actor"
+                                icon="pi pi-plus text-green-500"
+                                onClick={showDialog}
+                                className="p-button-text p-button-plain"
+                                style={{
+                                    backgroundColor: 'var(--blue-900)',
+                                    color: 'white',
+                                    fontWeight: 'bold',
+                                    fontSize: '0.9rem',
+                                    margin: '12px',
+                                }}
+                            />
+                            <Button
+                                label="Gestionar requisitos"
+                                icon="pi pi-plus text-red-500"
+                                onClick={handleManageRequirements}
+                                className="p-button-text p-button-plain"
+                                style={{
+                                    backgroundColor: 'var(--green-500)',
+                                    color: 'white',
+                                    fontWeight: 'bold',
+                                    fontSize: '0.9rem',
+                                    margin: '12px',
+                                }}
+                            />
+                            {/* MODAL PARA CREAR NUEVO PROYECTO */}
+                            <Dialog
+                                visible={displayModal}
+                                onHide={hideDialog}
+                                header="Crear nuevo actor"
+                                modal
+                                focusOnShow={false}
+                                contentStyle={{ overflow: 'auto' }}
+                            >
+                                <ActorsPage projectId={project._id} onCancel={hideDialog} onActorCreated={handleActorCreated} />
 
-                        <Fieldset className="field col-12 " legend='Objetivo General'>
-                            {isEditing ? (
-                                <InputTextarea
-                                    name='objGeneral'
-                                    value={editedProject?.objGeneral || ''}
-                                    onChange={handleInputChange}
-                                />
-                            ) : (
-                                <p className='m-0'
-                                >{project.objGeneral}</p>
-                            )} </Fieldset>
-                        <Fieldset className="field col-12 " legend='Objetivos específicos'>
-                            {isEditing ? (
-                                <InputTextarea
-                                    name='objSpecific'
-                                    value={editedProject?.objSpecific || ''}
-                                    onChange={handleInputChange}
-                                />
-                            ) : (
-                                <p className='m-0'
-                                >{project.objSpecific}</p>
+                            </Dialog>
 
-                            )}
-                        </Fieldset>
-                        <Fieldset className="field col-3 " legend='Fecha de inicio/ finalización'>
-                            {isEditing ? (
-                                <>
-                                    <label>
-                                        <b>Inicio: </b>
-                                        <Calendar
-                                            name="created"
-                                            locale='es'
-                                            value={editedProject?.created ?? null}
-                                            onChange={(e) => handleDateChange('created', e.value as Date)}
-                                            style={{
-                                                width: '11rem',
-                                                padding: '0.5rem',
-                                            }}
+                        </div>
+                        {!showProjectInfo && (
+                            <div className="card -m-5">
+                                <Fieldset className="field col-12 " legend='Objetivo General' >
+                                    {isEditing ? (
+                                        <InputTextarea
+                                            name='objGeneral'
+                                            value={editedProject?.objGeneral || ''}
+                                            onChange={handleInputChange}
+                                            rows={3}
+                                            cols={90}
                                         />
-                                    </label>
-                                    <label>
-                                        <b>Fin: </b>
-                                        <Calendar
-                                            name='endDate'
-                                            locale='es'
-                                            value={editedProject?.endDate ?? null}
-                                            onChange={(e) => handleDateChange('endDate', e.value as Date | null)}
-                                            dateFormat="dd/mm/yy"
-                                            style={{
-                                                width: '11rem',
-                                                padding: '0.5rem',
-                                            }}
-
-
-
+                                    ) : (
+                                        <p className='m-0'
+                                        >{project.objGeneral}</p>
+                                    )} </Fieldset>
+                                <Fieldset className="field col-12 " legend='Objetivos específicos' >
+                                    {isEditing ? (
+                                        <InputTextarea
+                                            name='objSpecific'
+                                            value={editedProject?.objSpecific || ''}
+                                            onChange={handleInputChange}
+                                            rows={3}
+                                            cols={90}
                                         />
-                                    </label>
-                                </>
-                            ) : (
-                                <>
-                                    <p className='m-0'
-                                    ><b>Inicio: </b>
-                                        {project.created ? new Date(project.created).toLocaleDateString() : "-- / -- / --"}
-                                    </p>
-                                    <p className='m-0'
-                                    ><b>Fin: </b>
-                                        {project.endDate ? new Date(project.endDate).toLocaleDateString() : "-- / -- / --"}
-                                    </p>
-                                </>
-                            )}
+                                    ) : (
+                                        <p className='m-0'
+                                        >{project.objSpecific}</p>
 
-                        </Fieldset>
-                        <Fieldset className="field col-8" legend='Actores'
-                            style={{
-                                marginLeft: '3rem'
-                            }}>
-                            {project.actors.length > 0 ? (
-                                <div className="flex flex-wrap gap-2">
-                                    {actorTags}
-                                </div>
-                            ) : (
-                                <p>Aún no se han creado actores.</p>
-                            )}
-                        </Fieldset>
+                                    )}
+                                </Fieldset>
+                                <Fieldset className="field col-12 " legend='Perspectiva del producto' >
+                                    {isEditing ? (
+                                        <InputTextarea
+                                            name='perspective'
+                                            value={editedProject?.perspective || ''}
+                                            onChange={handleInputChange}
+                                            rows={3}
+                                            cols={90}
+                                        />
+                                    ) : (
+                                        <p className='m-0'>
+                                            {project.perspective || 'No se ha establecido la perspectiva del proyecto'}
+                                        </p>
+                                    )}
+                                </Fieldset>
+                                <Fieldset className="field col-12" legend="Funciones del producto">
+                                    {isEditing ? (
+                                        <Chips
+                                            style={{
+                                                width: '100%'
+                                            }}
+                                            name='functions'
+                                            value={editedProject?.functions || []}  // Asegúrate de que sea un arreglo
+                                            onChange={(e) => handleChipsChange('functions', e.value)}
+                                            placeholder="Agregar una función"
+                                        />
+                                    ) : (
+                                        <p className='m-0'>
+                                            {project.functions.join(', ') || 'No hay funciones registradas'} {/* Muestra las funciones como una lista */}
+                                        </p>
+                                    )}
+                                </Fieldset>
+
+                                <Fieldset className="field col-12" legend="Limitaciones/Restricciones">
+                                    {isEditing ? (
+                                        <Chips
+                                            name='limitations'
+                                            value={editedProject?.limitations ?? []}  // Asegúrate de que sea un arreglo
+                                            onChange={(e) => handleChipsChange('limitations', e.value ?? [])} // Proporciona un arreglo vacío si es undefined
+                                            placeholder="Agregar una limitación"
+                                        />
+                                    ) : (
+                                        <p className='m-0'>
+                                            {project.limitations.join(', ') || 'No hay limitaciones registradas'}
+                                        </p>
+                                    )}
+                                </Fieldset>
+
+                                <Fieldset className="field col-8" legend='Actores'
+                                    style={{
+                                        marginLeft: '0rem'
+                                    }}>
+                                    {project.actors.length > 0 ? (
+                                        <div className="flex flex-wrap gap-2">
+                                            {actorTags}
+                                        </div>
+                                    ) : (
+                                        <p>Aún no se han creado actores.</p>
+                                    )}
+                                </Fieldset>
+                                <Fieldset className="field col-3 " legend='Fecha de inicio/ finalización'>
+                                    {isEditing ? (
+                                        <>
+                                            <label>
+                                                <b>Inicio: </b>
+                                                <Calendar
+                                                    name="created"
+                                                    locale='es'
+                                                    value={editedProject?.created ?? null}
+                                                    onChange={(e) => handleDateChange('created', e.value as Date)}
+                                                    style={{
+                                                        width: '11rem',
+                                                        padding: '0.5rem',
+                                                    }}
+                                                />
+                                            </label>
+                                            <label>
+                                                <b>Fin: </b>
+                                                <Calendar
+                                                    name='endDate'
+                                                    locale='es'
+                                                    value={editedProject?.endDate ?? null}
+                                                    onChange={(e) => handleDateChange('endDate', e.value as Date | null)}
+                                                    dateFormat="dd/mm/yy"
+                                                    style={{
+                                                        width: '11rem',
+                                                        padding: '0.5rem',
+                                                    }}
+
+
+
+                                                />
+                                            </label>
+                                        </>
+                                    ) : (
+                                        <>
+                                            <p className='m-0'
+                                            ><b>Inicio: </b>
+                                                {project.created ? new Date(project.created).toLocaleDateString() : "-- / -- / --"}
+                                            </p>
+                                            <p className='m-0'
+                                            ><b>Fin: </b>
+                                                {project.endDate ? new Date(project.endDate).toLocaleDateString() : "-- / -- / --"}
+                                            </p>
+                                        </>
+                                    )}
+
+                                </Fieldset>
+                            </div>
+                        )}
+
                     </div>
+
                     {isEditing && (
                         <div
                             style={{

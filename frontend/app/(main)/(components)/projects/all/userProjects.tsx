@@ -13,6 +13,7 @@ import { useRouter } from 'next/navigation';
 import { Calendar } from 'primereact/calendar';
 import { Dialog } from 'primereact/dialog';
 import TemplateIEEE830 from '../../documents-ers/templateIEEE830';
+import TemplateISOIEC29148 from '../../documents-ers/templateISO_IEC29148'
 import { PDFDownloadLink } from '@react-pdf/renderer';
 import { PDFViewer } from '@react-pdf/renderer';
 interface Project {
@@ -21,8 +22,14 @@ interface Project {
     objGeneral: string,
     objSpecific: string,
     created: Date,
-    endDate: Date
+    endDate: Date,
+    requirements: Requirement[],
+    actors: Actor[],
+    perspective: string,
+    functions: string[],
+    limitations: string[],
 }
+
 
 interface ProjectData {
     _id: string;
@@ -31,9 +38,12 @@ interface ProjectData {
     objSpecific: string;
     created: Date;
     endDate: Date;
-    user: string;  // O el tipo que corresponda
-    actors: Actor[];  // Ajusta el tipo según lo necesario
-    requirements: Requirement[];  // Ajusta el tipo según lo necesario
+    user: string;
+    actors: Actor[];
+    requirements: Requirement[];
+    perspective: string;
+    functions: string[];
+    limitations: string[];
 }
 interface Actor {
     name: string;
@@ -81,6 +91,12 @@ const UserProjectsTable: React.FC<UserProjectsTableProps> = ({ projects, onDelet
     const [isPreviewModalVisible, setIsPreviewModalVisible] = useState(false);
     const [selectedProject, setSelectedProject] = useState<ProjectData | null>(null);
     const [showPDFPreview, setShowPDFPreview] = useState(false);
+    const [userData, setUserData] = useState({
+        firstName: '',
+        lastName: '',
+        email: '',
+        phone: ''
+    });
     const toast = useRef<Toast>(null);
     const router = useRouter();
     useEffect(() => {
@@ -90,7 +106,36 @@ const UserProjectsTable: React.FC<UserProjectsTableProps> = ({ projects, onDelet
     const handleViewProject = (_id: string) => {
         router.push(`/projects/user-project?id=${_id}`);
     }
+    //obtener datos del usuario
+    const [firstName, setFirstName] = useState('');
+    const [lastName, setLastName] = useState('');
+    const [email, setEmail] = useState('');
+    const [phone, setPhone] = useState('');
+    const fecthUserData = async () => {
+        try {
+            const token = getToken();
+            if (!token) {
+                throw new Error('Token not found');
+            }
+            const response = await api.get('/users/user-profile', {
+                headers: {
+                    'Authorization': `Bearer ${token}`
+                }
+            });
+            setUserData(response.data);
+            const userData = response.data;
+            setFirstName(userData.firstName);
+            setLastName(userData.lastName);
+            setEmail(userData.email);
+            setPhone(userData.phone);
+        } catch (error) {
+            console.error('Profile user error:', error);
+        }
+    };
 
+    useEffect(() => {
+        fecthUserData();
+    }, []);
     //Dar de baja proyecto
     const deleteProject = async (_id: string) => {
         try {
@@ -113,6 +158,42 @@ const UserProjectsTable: React.FC<UserProjectsTableProps> = ({ projects, onDelet
         }
     }
 
+    const validateDocumentRequirements = (project: ProjectData) => {
+        const missingRequirements = [];
+    
+        if (project.requirements.length === 0) {
+            missingRequirements.push("requisitos funcionales y no funcionales");
+        }
+        if (project.actors.length === 0) {
+            missingRequirements.push("actores");
+        }
+        if (project.perspective.trim() === '') {
+            missingRequirements.push("perspectiva");
+        }
+        if (project.functions.length === 0) {
+            missingRequirements.push("funciones");
+        }
+        if (project.limitations.length === 0) {
+            missingRequirements.push("limitaciones");
+        }
+    
+        return {
+            isGenerable: missingRequirements.length === 0,
+            message: missingRequirements.length > 0 ? `Faltan: ${missingRequirements.join(', ')}` : ''
+        };
+    };
+    
+    
+    const isDocumentGenerable = (project: ProjectData) => {
+        return (
+            project.requirements.length > 0 &&
+            project.actors.length > 0 &&
+            project.perspective.trim() !== '' &&
+            project.functions.length > 0 &&
+            project.limitations.length > 0
+        );
+    };
+    
 
     const accept = () => {
         toast.current?.show({ severity: 'info', summary: '', detail: 'Proyecto dado de baja exitosamente', life: 3000 })
@@ -135,24 +216,41 @@ const UserProjectsTable: React.FC<UserProjectsTableProps> = ({ projects, onDelet
         })
     }
     //Generar documentos ERS
-    const handleGenerateDocument = async(project: Project) => {
+    const handleGenerateDocument = async (project: Project) => {
+        const hasRequirements = project.requirements && project.requirements.length > 0;
+        const hasActors = project.actors && project.actors.length > 0;
+        const hasPerspective = project.perspective.trim() !== '';
+        const hasFunctions = project.functions && project.functions.length > 0;
+        const hasLimitations = project.limitations && project.limitations.length > 0;
+    
+        if (!hasRequirements || !hasActors || !hasPerspective || !hasFunctions || !hasLimitations) {
+            // Mostrar el mensaje de alerta
+            toast.current?.show({
+                severity: 'warn',
+                summary: 'No se puede generar el documento',
+                detail: 'Asegúrate de que existan requisitos funcionales, no funcionales, actores, perspectiva, funciones y limitaciones.',
+                life: 5000
+            });
+            return; // No proceder si no se cumplen los requisitos
+        }
         try {
-            const token= getToken();
+            const token = getToken();
             if (!token) {
                 throw new Error("Token not found");
             }
             const response = await api.get<ProjectData>(`projects/${project._id}/requirements`, {
                 headers: {
-                    'Authorization': `Bearer ${token}`}
+                    'Authorization': `Bearer ${token}`
+                }
             });
 
             setSelectedProject(response.data);
             setIsDialogVisible(true);
         } catch (error) {
-            
+
         }
-        
-        
+
+
     }
     const [isPreviewVisible, setIsPreviewVisible] = useState(false);
     const handleDocumentTypeSelection = (type: string) => {
@@ -176,6 +274,7 @@ const UserProjectsTable: React.FC<UserProjectsTableProps> = ({ projects, onDelet
     }
     //ACCIONES DE PROYECTO
     const actionProyectTemplate = (rowData: Project) => {
+        const validation = selectedProject ? validateDocumentRequirements(selectedProject) : { isGenerable: false, message: '' };
         return (
             <div className='actions'>
 
@@ -210,7 +309,9 @@ const UserProjectsTable: React.FC<UserProjectsTableProps> = ({ projects, onDelet
                     style={{
                         margin: '3px',
                         color: 'red'
-                    }}></Button>
+                    }}
+                    ></Button>
+                    <Toast ref={toast} position="top-center" />
                 <Button icon='pi pi-trash' className='p-button-rounded p-button-info p-mr-2'
                     tooltip='Dar de baja el proyecto'
                     tooltipOptions={{ style: { width: '200px' } }}
@@ -305,7 +406,7 @@ const UserProjectsTable: React.FC<UserProjectsTableProps> = ({ projects, onDelet
                         backgroundColor: 'var(--green-600)',
                         border: 'none',
                     }} />
-                    <Button label="ISO/IEC 29148" onClick={() => handleDocumentTypeSelection('ISO/IEC 29148')} className={documentType === 'ISO/IEC 29148' ? 'p-button-success' : ''}
+                    <Button label="ISO/IEC 29148" onClick={() => handleDocumentTypeSelection('Formato ISO/IEC 29148')} className={documentType === 'ISO/IEC 29148' ? 'p-button-success' : ''}
                         style={{
                             backgroundColor: 'var(--green-600)',
                             border: 'none',
@@ -315,34 +416,45 @@ const UserProjectsTable: React.FC<UserProjectsTableProps> = ({ projects, onDelet
             {/* Previsualización del PDF */}
             {/* Modal de previsualización del PDF */}
             <Dialog header="Previsualización del Documento" visible={isPreviewModalVisible} style={{ width: '80vw', height: '80vh' }} modal onHide={closePreviewModal}>
-                {selectedProject && documentType && (
+                {selectedProject && documentType === 'Formato IEEE 830' && (
                     <PDFViewer style={{ width: '100%', height: '100%' }}>
-                        <TemplateIEEE830 projectData={selectedProject} />
+                        <TemplateIEEE830 projectData={selectedProject} userData={userData} />
+                    </PDFViewer>
+                )}
+                {selectedProject && documentType === 'Formato ISO/IEC 29148' && (
+                    <PDFViewer style={{ width: '100%', height: '100%' }}>
+                        <TemplateISOIEC29148 projectData={selectedProject} userData={userData} />
                     </PDFViewer>
                 )}
                 <div style={{ marginTop: '10px', textAlign: 'center' }}>
                     {documentType === 'Formato IEEE 830' && selectedProject && (
                         <PDFDownloadLink className='p-button pi pi-file-pdf'
-                        document={<TemplateIEEE830 projectData={selectedProject} />}
-                        fileName="ERS_IEEE830.pdf"
-                        style={{
-                            backgroundColor: 'var(--red-600)',
-                            border: 'none',
-                        }}
-                    >
-                        {({ blob, url, loading, error }) =>
-                            loading ? "Generando documento..." : "Descargar PDF"
-                        }
-                    </PDFDownloadLink>
+                            document={<TemplateIEEE830 projectData={selectedProject} userData={userData} />}
+                            fileName="ERS_IEEE830.pdf"
+                            download="ERS_IEEE830.pdf"
+                            style={{
+                                backgroundColor: 'var(--red-600)',
+                                border: 'none',
+                                fontWeight: 'bold',
+                                fontFamily: 'Roboto sans-serif',
+                            }}
+                        >
+                            {({ blob, url, loading, error }) =>
+                                loading ? "Generando documento..." : "Descargar PDF"
+                            }
+                        </PDFDownloadLink>
                     )}
-                    {documentType === 'ISO/IEC 29148' && selectedProject && (
+                    {documentType === 'Formato ISO/IEC 29148' && selectedProject && (
                         <PDFDownloadLink className='p-button pi pi-file-pdf'
                             style={{
                                 backgroundColor: 'var(--red-600)',
                                 border: 'none',
+                                fontWeight: 'bold',
+                                fontFamily: 'Roboto sans-serif',
                             }}
-                            document={<TemplateIEEE830 projectData={selectedProject} />}
+                            document={<TemplateISOIEC29148 projectData={selectedProject} userData={userData} />}
                             fileName="ERS_ISO/IEC_29148.pdf"
+                            download="ERS_ISO/IEC_29148.pdf"
                         >
                             {({ blob, url, loading, error }) =>
                                 loading ? "Generando documento..." : "Descargar PDF"
