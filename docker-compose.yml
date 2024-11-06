@@ -1,0 +1,49 @@
+version: "3.8"
+
+services:
+  # Servicio para MongoDB
+  mongo:
+    image: mongo:latest
+    container_name: mongo
+    ports:
+      - "27017:27017"
+    volumes:
+      - mongo-data:/data/db
+    networks:
+      - app-network
+
+  # Servicio para el backend (Node.js + Express)
+  backend:
+    build:
+      context: ./backend
+    container_name: backend
+    ports:
+      - "5000:5000"
+    env_file:
+      - ./backend/.env  # Cargar las variables de entorno
+    depends_on:
+      - mongo
+    networks:
+      - app-network
+
+  # Servicio para el frontend (Next.js)
+  frontend:
+    build:
+      context: ./frontend
+    container_name: frontend
+    ports:
+      - "3000:3000"
+    depends_on:
+      - backend
+    networks:
+      - app-network
+
+# Redes
+networks:
+  app-network:
+    driver: bridge
+
+# Volúmenes
+volumes:
+  mongo-data:
+    driver: local

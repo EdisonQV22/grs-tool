@@ -1,0 +1,28 @@
+# Ignorar node_modules
+node_modules/
+
+# Ignorar archivos de logs
+npm-debug.log
+yarn-debug.log
+yarn-error.log
+
+# Ignorar archivos de configuración de Docker
+Dockerfile
+.dockerignore
+
+# Ignorar el directorio de compilación y distribución
+/build
+/dist
+/.next  # Para Next.js, donde se generan los archivos de producción
+
+# Ignorar el directorio .git (si usas git)
+.git
+.gitignore
+
+# Ignorar el archivo .env local de desarrollo
+.env
+.env.local
+
+# Ignorar archivos temporales del sistema
+.DS_Store  # Para macOS
+Thumbs.db  # Para Windows
