@@ -1,4 +1,16 @@
-Aplicación para la gestión de requisitos de software
+Herramienta web para la gestión de requisitos de software de la Carrera Computación de la Universidad Nacional de Loja.
+
+La herramienta se encuentra organizada en backend y frontend, para las cuales se empleó las siguientes tecnologías:
+- Backend:
+-> Nodejs
+-> Javascript
+-> Express
+-> Base de datos MongoDB
+- Frontend:
+-> Nextjs
+-> Typescript
+-> React-PDF
+
 
 ## Configuración de Backend 
 
@@ -15,8 +27,9 @@ El servidor correrá en [http://localhost:3334](http://localhost:3334)
 
 ## Configuración del Frontend
 
-- cd.. frontend
-- ```bash
+cd.. frontend
+
+```bash
 npm install
 
 #Correr la aplicación
