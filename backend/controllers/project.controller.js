@@ -68,7 +68,7 @@ const createDefaultProjectRoles = async (projectId) => {
 //Metodo para crear un nuevo proyecto
 ProjectController.createProject = async (req, res) => {
     try {
-        const { nameProject, objGeneral, objSpecific, created, endDate, actors, requirements } = req.body;
+        const { nameProject, objGeneral, objSpecific, created, endDate, actors, requirements, perspective, functions, limitations } = req.body;
         const project = new Project({
             nameProject,
             objGeneral,
@@ -77,7 +77,10 @@ ProjectController.createProject = async (req, res) => {
             endDate,
             user: req.user.id,
             actors: actors || [],
-            requirements: requirements || []
+            requirements: requirements || [],
+            perspective: perspective || '',   
+            functions: functions || [],
+            limitations: limitations || [] 
         });
         const savedProject = await project.save();
         //Crear roles predeterminados para el proyecto
@@ -128,7 +131,7 @@ ProjectController.getProjectWithRoles = async (req, res) => {
 ProjectController.updateProject = async (req, res) => {
     try {
         const { id } = req.params;
-        const { nameProject, objGeneral, objSpecific, created, endDate, actors, requirements } = req.body;
+        const { nameProject, objGeneral, objSpecific, created, endDate, actors, requirements, perspective, functions, limitations } = req.body;
         const project = {
             nameProject,
             objGeneral,
@@ -137,7 +140,10 @@ ProjectController.updateProject = async (req, res) => {
             endDate,
             user: req.user.id,
             actors: actors || [],
-            requirements: requirements || []
+            requirements: requirements || [],
+            perspective: perspective || '',
+            functions: functions || [],
+            limitations: limitations || []
         };
         const updatedProject = await Project.findByIdAndUpdate(id, { $set: project }, { new: true }).populate('requirements');
         res.json({

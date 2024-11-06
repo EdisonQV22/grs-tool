@@ -3,18 +3,27 @@ const router = express.Router();
 const ValidateAuth = require('../middlewares/validateToken');
 const RequirementController = require('../controllers/requirement.controller');
 const multer = require('multer');
-const MulterAzureStorage = require('multer-azure-blob-storage').MulterAzureStorage;
+const MulterAzureStorage = require('multer-azure-blob-storage').MulterAzureStorage; // en caso que se quiera subir archivos a azure
+const path = require('path');
+//Configuracion de multer para subir archivos a azure
+// const azureStorage = new MulterAzureStorage({
+//     connectionString: process.env.AZURE_STORAGE_CONNECTION_STRING,
+//     containerName: 'uploads',
+//     blobPathResolver: (req, file, callback) => {
+//       const blobPath = `${Date.now()}-${file.originalname}`;
+//       callback(null, blobPath);
+//     }
+//   });
+//const upload = multer({ storage: azureStorage });
+//Configuracion de multer para subir archivos a local
 
-const azureStorage = new MulterAzureStorage({
-    connectionString: process.env.AZURE_STORAGE_CONNECTION_STRING,
-    containerName: 'uploads',
-    blobPathResolver: (req, file, callback) => {
-      const blobPath = `${Date.now()}-${file.originalname}`;
-      callback(null, blobPath);
+const storage = multer.diskStorage({
+    destination: path.join(__dirname, '../uploads'),
+    filename: (req, file, cb) => {
+        cb(null, new Date().getTime() + path.extname(file.originalname));
     }
-  });
-
-const upload = multer({ storage: azureStorage });
+});
+const upload = multer({ storage});
 //Rutas
 router.get('/all-requirements/:projectId', ValidateAuth.authRequired, RequirementController.getRequirements); //Obtener todos los requerimientos de un proyecto
 router.get('/all-requirements/user/:id', ValidateAuth.authRequired, RequirementController.getAllRequirementsOfUser); //Obtener todos los requerimientos de todos los proyectos de un usuario

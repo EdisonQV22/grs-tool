@@ -18,7 +18,10 @@ var projectSchema = new mongoose.Schema({
         ref: 'ProjectRole'
       }],
     requirements: [{type: mongoose.Schema.Types.ObjectId, ref: 'Requirement'}],
-    active: {type: Boolean, default:true }
+    active: {type: Boolean, default:true },
+    perspective: {type: String},  // Descripción general del proyecto
+    functions: [{type: String}],  // Lista de funciones
+    limitations: [{type: String}] // Lista restricciones del proyecto
 });
 
 projectSchema.methods.joiValidate = (obj)=>{

@@ -1,5 +1,4 @@
-import React from "react";
-import { Page,Font, Image, Text, View, Document, StyleSheet, PDFViewer, PDFDownloadLink } from "@react-pdf/renderer";
+import { Page, Font, Image, Text, View, Document, StyleSheet, PDFViewer, PDFDownloadLink } from "@react-pdf/renderer";
 Font.registerHyphenationCallback(word => [word]);
 //Importar fuentes
 Font.register({
@@ -10,15 +9,18 @@ Font.register({
     { src: '/fonts/Montserrat-Bold.ttf', fontWeight: 'bold' }, // Bold
     { src: '/fonts/Montserrat-Italic.ttf', fontStyle: 'italic' }, // Italic
     { src: '/fonts/Montserrat-BoldItalic.ttf', fontWeight: 'bold', fontStyle: 'italic' }, // Bold Italic
+    { src: '/fonts/Montserrat-Medium.ttf', fontWeight: 500 }, // Medium
   ],
 });
 // Estilos para el documento PDF
 const styles = StyleSheet.create({
   page: {
     padding: 30,
+    marginBottom: 30,
+    paddingBottom: 65,
   },
   title: {
-    fontSize: 16,
+    fontSize: 18,
     fontFamily: "Montserrat",
     fontWeight: 600,
     textAlign: "right",
@@ -26,9 +28,10 @@ const styles = StyleSheet.create({
     justifyContent: "flex-end",
     alignItems: "flex-end",
     color: "#605F5E",
-    marginBottom: 20,
+    marginBottom: 40,
     marginHorizontal: 200,
-    width:310,
+    width: 310,
+    // paddingTop: 100,
   },
   section: {
     margin: 10,
@@ -36,14 +39,29 @@ const styles = StyleSheet.create({
     flexGrow: 1,
   },
   sectionTitle: {
-    fontSize: 18,
-    fontWeight:400,
+    fontSize: 24,
     fontFamily: "Montserrat",
+    fontWeight: 500,
     color: "#605F5E",
-    textAlign:"right",
+    textAlign: "right",
     marginRight: 20,
-    paddingLeft:100,
+    paddingLeft: 100,
     marginTop: 20,
+    marginBottom: 10,
+    paddingBottom: 140,
+    nowrap: true,
+
+  },
+  textTitle: {
+    fontSize: 12,
+    fontWeight: 'bold',
+    fontFamily: "Montserrat",
+    fontStyle: 'italic',
+    color: "#605F5E",
+    textAlign: "right",
+    marginRight: 20,
+    paddingLeft: 100,
+    marginTop: 10,
     marginBottom: 10,
     nowrap: true,
 
@@ -53,7 +71,72 @@ const styles = StyleSheet.create({
     color: "#424949",
     marginBottom: 10,
   },
+  textNormal: {
+    fontSize: 12,
+    fontFamily: "Montserrat",
+    color: "#424949",
+    textAlign: "justify",
+    marginBottom: 10,
+    marginLeft: 40,
+    marginRight: 30,
+  },
+  textEditable: {
+    fontSize: 12,
+    fontFamily: "Montserrat",
+    color: "#424949",
+
+  },
+  textProject: {
+    fontSize: 14,
+    fontFamily: "Montserrat",
+    color: "#424949",
+    fontWeight: 'bold',
+    marginBottom: 15,
+    marginLeft: 40,
+  },
+  textProject2: {
+    fontSize: 12,
+    fontFamily: "Montserrat",
+    color: "#424949",
+    fontWeight: 'bold',
+    marginBottom: 15,
+    marginLeft: 60,
+  },
+  textListItem: {
+    fontSize: 12,
+    fontFamily: "Montserrat",
+    color: "#424949",
+    textAlign: "justify",
+    marginBottom: 10,
+    marginLeft: 60,
+    marginRight: 30,
+  },
+  textProject3: {
+    fontSize: 12,
+    fontFamily: "Montserrat",
+    color: "#424949",
+    fontWeight: 'bold',
+    marginBottom: 15,
+    marginLeft: 65,
+  },
+  textData: {
+    fontSize: 12,
+    color: "#424949",
+    fontStyle: 'italic',
+    fontFamily: "Montserrat",
+    marginBottom: 10,
+    textAlign: "right",
+    marginRight: 20,
+    paddingLeft: 100,
+    nowrap: true,
+  },
   header: {
+    fontSize: 12,
+    marginBottom: 20,
+    //textAlign: 'center',
+    color: 'grey',
+  },
+  header2: {
     fontSize: 12,
     marginBottom: 20,
     //textAlign: 'center',
@@ -66,12 +149,113 @@ const styles = StyleSheet.create({
     height: 50,
     paddingLeft: -50,
   },
-  image2: {
+  image3: {
     marginVertical: 15,
+    marginHorizontal: 0,
     width: 150,
     height: 50,
-    alignSelf: 'flex-end',
-    
+    paddingLeft: 0,
+  },
+  textCis: {
+    fontSize: 10,
+    fontWeight: 'bold',
+    fontFamily: "Montserrat",
+    textAlign: "left",
+    alignContent: "flex-end",
+    justifyContent: "flex-end",
+    alignItems: "flex-end",
+    color: "#183462",
+    width: 150,
+    marginTop: -60,
+    marginBottom: 40,
+    marginRight: 20,
+    marginHorizontal: 380,
+    // nowrap: true,
+  },
+  table: {
+    width: 'auto',
+    borderStyle: 'solid',
+    borderWidth: 1,
+    borderColor: '#bfbfbf',
+    marginBottom: 20,
+    marginLeft: 25,
+    marginRight: 25,
+  },
+  tableRow: {
+    flexDirection: 'row',
+  },
+  tableCol: {
+    width: '40%',
+    fontSize: 11,
+    fontFamily: "Montserrat",
+    backgroundColor: "#183462",
+    color: 'white',
+    fontWeight: 'bold',
+    borderStyle: 'solid',
+    borderWidth: 1,
+    borderColor: '#bfbfbf',
+    padding: 8,
+  },
+  tableColTitle: {
+    width: '100%',
+    fontSize: 11,
+    fontFamily: "Montserrat",
+    backgroundColor: "#183462",
+    color: 'white',
+    fontWeight: 'bold',
+    borderStyle: 'solid',
+    borderWidth: 1,
+    borderColor: '#bfbfbf',
+    padding: 8,
+  },
+  tableCol2: {
+    width: '100%',
+    fontSize: 11,
+    fontFamily: "Montserrat",
+    fontWeight: 'normal',
+    borderStyle: 'solid',
+    borderWidth: 1,
+    borderColor: '#bfbfbf',
+    padding: 8,
+  },
+  tableCellHeader: {
+    padding: 5,
+  },
+  tableCell: {
+    fontSize: 10,
+    padding: 5,
+  },
+  titleTable: {
+    fontSize: 10,
+    // fontWeight: 'bold',
+    fontFamily: "Montserrat",
+    color: "#000000",
+    textAlign: "center",
+    marginRight: 20,
+    marginTop: 10,
+    marginBottom: 10,
+    nowrap: true,
+
+  },
+  actorName: {
+    fontFamily: 'Montserrat',
+    fontWeight: 'bold',
+    width: '',
+    fontSize: 12,
+    color: "#424949",
+    paddingRight: 10,
+    marginBottom: 5,
+  },
+  actorDescription: {
+    fontSize: 12,
+    color: "#424949",
+    fontFamily: "Montserrat",
+  },
+  row: {
+    flexDirection: 'row',
+    marginBottom: 5,
+    marginLeft: 40,
+    marginRight: 30,
   },
 });
 //Definición de la interfaz de actores
@@ -82,6 +266,7 @@ interface Actor {
 //Definición de la interfaz para requisitos funcionales
 interface FunctionalRequirement {
   _id: string;
+  name: string;
   requirementID: string;
   description: string;
   priority: string;
@@ -116,7 +301,6 @@ function isFunctionalRequirement(requirement: FunctionalRequirement | NonFunctio
 function isNonFunctionalRequirement(requirement: FunctionalRequirement | NonFunctionalRequirement): requirement is NonFunctionalRequirement {
   return (requirement as NonFunctionalRequirement).qualityAttribute !== undefined;
 }
-
 // Definición de la interfaz para los datos del proyecto
 interface ProjectData {
   nameProject: string;
@@ -127,95 +311,340 @@ interface ProjectData {
   user: string;
   actors: Actor[]; // Lista de actores del proyecto
   requirements: (FunctionalRequirement | NonFunctionalRequirement)[]; // Lista de requisitos (funcionales y no funcionales)
+  perspective: string;
+  functions: string[];
+  limitations: string[];
+}
+interface userData {
+  firstName: string;
+  lastName: string;
+  email: string;
+  phone: string;
 }
 interface TemplateIEEE830Props {
   projectData: ProjectData;
+  userData: userData;
 }
 // Componente TemplateIEEE830 que recibe los datos del proyecto como props
-const TemplateIEEE830: React.FC<TemplateIEEE830Props> = ({ projectData }) => (
-  <Document>
-    <Page size="A4" style={styles.page}>
-      <Text style={styles.header} fixed>
-      <Image
-        style={styles.image}
-        src="/layout/images/logo_unl-dark.png"
-        />
-      </Text>
-      <Text style={styles.title}>
-      [Documento de Especificación de Requisitos de Software - ISO 830]
-      </Text>
-      
-      <Text style={styles.sectionTitle}>
-        {projectData.nameProject}
-      </Text>
-      <Text style={styles.text}>
-        Objetivo General: {projectData.objGeneral}
-      </Text>
-      
-      <Text style={styles.text}>
-        Objetivos Específicos: {projectData.objSpecific}
-      </Text>
-      
-      <Text style={styles.text}>
-        Fecha de Creación: {new Date(projectData.created).toLocaleDateString()}
-      </Text>
-      <Text style={styles.text}>
-      Fecha de Finalización: {new Date(projectData.endDate).toLocaleDateString()}
-      </Text>
-      <Text style={styles.text}>
-        Usuario: {projectData.user}
-      </Text>
+const TemplateIEEE830: React.FC<TemplateIEEE830Props> = ({ projectData, userData }) => {
+  const functionalRequirements = projectData.requirements.filter(isFunctionalRequirement);
+  const nonFunctionalRequirements = projectData.requirements.filter(isNonFunctionalRequirement);
+  return (
+    <Document>
+      <Page size="A4" style={styles.page}>
+        <Text style={styles.header} fixed>
+          <Image
+            style={styles.image}
+            src="/layout/images/logo_unl-dark.png"
+          />
 
-      <Text style={styles.sectionTitle}>
-        Actores del Proyecto:
-      </Text>
-      {projectData.actors.map((actor, index) => (
-        <Text key={index} style={styles.text}>
-          {index + 1}. {actor.name}: {actor.description}
         </Text>
-      ))}
+        <Text style={styles.textCis}>Carrera de Ingenería en Sistemas / Computación</Text>
+        <Text style={styles.title}>
+          [Documento de Especificación de Requisitos de Software - IEEE 830]
+        </Text>
 
-      <Text style={styles.sectionTitle}>
-        Requisitos:
-      </Text>
-      {projectData.requirements.length > 0 ? (
-        projectData.requirements.map((requirement, index) => (
-          <View key={index}>
-            <Text style={styles.sectionTitle}>
-              {index + 1}. {requirement.requirementID} ({requirement.type})
-            </Text>
-            <Text style={styles.text}>{requirement.description}</Text>
-            <Text style={styles.text}>Prioridad: {requirement.priority}</Text>
-            <Text style={styles.text}>Estado: {requirement.state}</Text>
+        <Text style={styles.sectionTitle}>
+          {projectData.nameProject}
+        </Text>
+        <Text style={styles.textTitle}>
+          Elaborado por:
+        </Text>
+        <Text style={styles.textData}>
+          {userData.firstName} {userData.lastName}
+        </Text>
+        <Text style={styles.textTitle}>
+          Fecha:
+        </Text>
+        <Text style={styles.textData}>
+          {new Date().toLocaleDateString()}
+        </Text>
+      </Page>
+      {/* Nueva pagina */}
+      <Page size="A4" style={styles.page}>
+        <View style={styles.header2} fixed>
+          <Image
+            style={styles.image3}
+            src="/layout/images/logo_unl-dark.png"
+          />
 
-            {isFunctionalRequirement(requirement) && (
-              <>
-                <Text style={styles.text}>
-                  Técnica de Elicitación: {requirement.elicitationTechnique.name}
-                </Text>
-                <Text style={styles.text}>
-                  Actores Involucrados: {requirement.actors.join(", ")}
-                </Text>
-                {requirement.elicitationTechnique.documents && requirement.elicitationTechnique.documents.length > 0 && (
-                  <Text style={styles.text}>
-                    Documentos de Elicitación: {requirement.elicitationTechnique.documents.join(", ")}
-                  </Text>
-                )}
-              </>
-            )}
-
-            {isNonFunctionalRequirement(requirement) && (
-              <Text style={styles.text}>
-                Atributo de Calidad: {requirement.qualityAttribute.name}
-              </Text>
-            )}
+          <Text style={styles.textCis}>Carrera de Ingenería en Sistemas / Computación</Text>
+        </View>
+        <Text style={styles.textProject}>
+          Información del proyecto:
+        </Text>
+        {/* Tabla */}
+        <View style={styles.table}>
+          <View style={styles.tableRow}>
+            <View style={styles.tableCol}>
+              <Text style={styles.tableCellHeader}>Nombre del proyecto:</Text>
+            </View>
+            <View style={styles.tableCol2}>
+              <Text style={styles.tableCellHeader}>{projectData.nameProject}</Text>
+            </View>
           </View>
-        ))
-      ) : (
-        <Text style={styles.text}>No hay requisitos disponibles.</Text>
-      )}
-    </Page>
-  </Document>
-);
+          <View style={styles.tableRow}>
+            <View style={styles.tableCol}>
+              <Text style={styles.tableCellHeader}>Fecha de inicio:</Text>
+            </View>
+            <View style={styles.tableCol2}>
+              <Text style={styles.tableCellHeader}>{new Date(projectData.created).toLocaleDateString()}</Text>
+            </View>
+          </View>
+          <View style={styles.tableRow}>
+            <View style={styles.tableCol}>
+              <Text style={styles.tableCellHeader}>Fecha de finalización:</Text>
+            </View>
+            <View style={styles.tableCol2}>
+              <Text style={styles.tableCellHeader}>{new Date(projectData.endDate).toLocaleDateString()}</Text>
+            </View>
+          </View>
+          <View style={styles.tableRow}>
+            <View style={styles.tableCol}>
+              <Text style={styles.tableCellHeader}>Responsable:</Text>
+            </View>
+            <View style={styles.tableCol2}>
+              <Text style={styles.tableCellHeader}>{userData.firstName} {userData.lastName}</Text>
+            </View>
+          </View>
+          <View style={styles.tableRow}>
+            <View style={styles.tableCol}>
+              <Text style={styles.tableCellHeader}>Contacto:</Text>
+            </View>
+            <View style={styles.tableCol2}>
+              <Text style={styles.tableCellHeader}>{userData.email}</Text>
+            </View>
+          </View>
+        </View>
+
+        <Text style={styles.textProject}>
+          1. Introducción
+        </Text>
+        <Text style={styles.textNormal}>
+          El presente documento es una Especificación de Requisitos de Software (ERS) para el proyecto "{projectData.nameProject}". Esta especificación se ha estructurado basándose en las directrices dadas por el estándar IEEE 830, el cual establece un conjunto de reglas y recomendaciones para la especificación de requisitos de software.
+        </Text>
+        <Text style={styles.textProject2}>
+          1.1 Descripción del proyecto
+        </Text>
+        <Text style={styles.textNormal}>
+          El presente documento tiene como propósito definir las especificaciones funcionales y no funcionales para el desarrollo del proyecto "{projectData.nameProject}".
+        </Text>
+        <Text style={styles.textProject2}>
+          1.2 Objetivos
+        </Text>
+        <Text style={styles.textProject3}>
+          1.2.1 Objetivo General
+        </Text>
+        <Text style={styles.textNormal}>
+          {projectData.objGeneral}
+        </Text>
+        <Text style={styles.textProject3}>
+          1.2.2 Objetivo(s) Especifico(s)
+        </Text>
+        <Text style={styles.textNormal}>
+          {projectData.objSpecific}
+        </Text>
+
+        <Text style={styles.textProject2}>
+          1.3 Referencias
+        </Text>
+        <View style={styles.table}>
+          <View style={styles.tableRow}>
+            <View style={styles.tableColTitle}>
+              <Text style={styles.tableCellHeader}>Titulo de la referencia:</Text>
+            </View>
+            <View style={styles.tableColTitle}>
+              <Text style={styles.tableCellHeader}>Referencia</Text>
+            </View>
+          </View>
+          <View style={styles.tableRow}>
+            <View style={styles.tableCol2}>
+              <Text style={styles.tableCellHeader}>Estándar IEEE830-1998</Text>
+            </View>
+            <View style={styles.tableCol2}>
+              <Text style={styles.tableCellHeader}>IEEE</Text>
+            </View>
+          </View>
+        </View>
+        <Text style={styles.textProject2}>
+          1.4 Actores del proyecto
+        </Text>
+        {/* Tabla de actores */}
+        <View style={styles.table}>
+          <View style={styles.tableRow}>
+            <View style={styles.tableColTitle}>
+              <Text style={styles.tableCellHeader}>Nombre</Text>
+            </View>
+            <View style={styles.tableColTitle}>
+              <Text style={styles.tableCellHeader}>Descripción</Text>
+            </View>
+          </View>
+
+          {/* Renderizamos cada fila de datos en el map */}
+          {projectData.actors.map((actor, index) => (
+            <View key={index} style={styles.tableRow}>
+              <View style={styles.tableCol2}>
+                <Text style={styles.tableCellHeader}>{actor.name}</Text>
+              </View>
+              <View style={styles.tableCol2}>
+                <Text style={styles.tableCellHeader}>{actor.description}</Text>
+              </View>
+            </View>
+          ))}
+        </View>
+
+        <Text style={styles.textProject}>
+          2. Descripción general
+        </Text>
+        <Text style={styles.textProject2}>
+          2.1 Perspectiva del producto
+        </Text>
+        <Text style={styles.textNormal}>
+          {projectData.perspective}
+        </Text>
+        <Text style={styles.textProject2}>
+          2.2 Funcionalidad del producto:
+        </Text>
+        <Text style={styles.textNormal}>
+          Las principales funciones del producto son:
+        </Text>
+        {projectData.functions.map((funcion, index) => (
+          <Text key={index} style={styles.textListItem}>
+            -{'>    '} {funcion}
+          </Text>
+        ))}
+        <Text style={styles.textProject2}>
+          2.3 Restricciones:
+        </Text>
+        {projectData.limitations.map((limitation, index) => (
+          <Text key={index} style={styles.textListItem}>
+            -{'>    '} {limitation}
+          </Text>
+        ))}
+        <Text style={styles.textProject}>
+          3. Requerimientos de alto nivel
+        </Text>
+        <Text style={styles.textProject2}>
+          3.1 Requerimientos funcionales
+        </Text>
+
+        {/* REQUISITOS FUNCIONALES Y NO FUNCIONALES */}
+        {functionalRequirements.length > 0 ? (
+          functionalRequirements.map((requirement, index) => (
+
+            <View key={index}>
+              <Text style={styles.titleTable}>
+                Tabla {index + 1}. {requirement.requirementID}.
+              </Text>
+              <View style={styles.table}>
+                <View style={styles.tableRow}>
+                  <View style={styles.tableCol}>
+                    <Text style={styles.tableCellHeader}>ID:</Text>
+                  </View>
+                  <View style={styles.tableCol2}>
+                    <Text style={styles.tableCellHeader}>{requirement.requirementID}</Text>
+                  </View>
+                </View>
+                <View style={styles.tableRow}>
+                  <View style={styles.tableCol}>
+                    <Text style={styles.tableCellHeader}>Nombre del requisito:</Text>
+                  </View>
+                  <View style={styles.tableCol2}>
+                    <Text style={styles.tableCellHeader}>{requirement.name}</Text>
+                  </View>
+                </View>
+                <View style={styles.tableRow}>
+                  <View style={styles.tableCol}>
+                    <Text style={styles.tableCellHeader}>Descripción:</Text>
+                  </View>
+                  <View style={styles.tableCol2}>
+                    <Text style={styles.tableCellHeader}>{requirement.description}</Text>
+                  </View>
+                </View>
+                <View style={styles.tableRow}>
+                  <View style={styles.tableCol}>
+                    <Text style={styles.tableCellHeader}>Técnica de elicitación:</Text>
+                  </View>
+                  <View style={styles.tableCol2}>
+                    <Text style={styles.tableCellHeader}>{requirement.elicitationTechnique.name}</Text>
+                  </View>
+                </View>
+                <View style={styles.tableRow}>
+                  <View style={styles.tableCol}>
+                    <Text style={styles.tableCellHeader}>Prioridad:</Text>
+                  </View>
+                  <View style={styles.tableCol2}>
+                    <Text style={styles.tableCellHeader}>{requirement.priority}</Text>
+                  </View>
+                </View>
+              </View>
+              {/* <Text style={styles.text}>
+                Actores Involucrados: {requirement.actors.join(", ")}
+              </Text>
+              {requirement.elicitationTechnique.documents && requirement.elicitationTechnique.documents.length > 0 && (
+                <Text style={styles.text}>
+                  Documentos de Elicitación: {requirement.elicitationTechnique.documents.join(", ")}
+                </Text>
+              )} */}
+            </View>
+          ))
+        ) : (
+          <Text style={styles.textProject}>No hay requisitos funcionales disponibles.</Text>
+        )}
+
+        <Text style={styles.textProject}>4. Requerimientos no funcionales</Text>
+        {nonFunctionalRequirements.length > 0 ? (
+          nonFunctionalRequirements.map((requirement, index) => (
+            <View key={index}>
+              <Text style={styles.titleTable}>
+                Tabla {index + 1}. {requirement.requirementID}.
+              </Text>
+              <View style={styles.table}>
+                <View style={styles.tableRow}>
+                  <View style={styles.tableCol}>
+                    <Text style={styles.tableCellHeader}>ID:</Text>
+                  </View>
+                  <View style={styles.tableCol2}>
+                    <Text style={styles.tableCellHeader}>{requirement.requirementID}</Text>
+                  </View>
+
+                </View>
+                <View style={styles.tableRow}>
+                  <View style={styles.tableCol}>
+                    <Text style={styles.tableCellHeader}>Atributo de calidad/Categoría:</Text>
+                  </View>
+                  <View style={styles.tableCol2}>
+                    <Text style={styles.tableCellHeader}>{requirement.qualityAttribute.name}</Text>
+                  </View>
+                </View>
+                <View style={styles.tableRow}>
+                  <View style={styles.tableCol}>
+                    <Text style={styles.tableCellHeader}>Descripción:</Text>
+                  </View>
+                  <View style={styles.tableCol2}>
+                    <Text style={styles.tableCellHeader}>{requirement.description}</Text>
+                  </View>
+                </View>
+                <View style={styles.tableRow}>
+                  <View style={styles.tableCol}>
+                    <Text style={styles.tableCellHeader}>Prioridad:</Text>
+                  </View>
+                  <View style={styles.tableCol2}>
+                    <Text style={styles.tableCellHeader}>{requirement.priority}</Text>
+                  </View>
+
+                </View>
+              </View>
+              {/* <Text style={styles.text}>Estado: {requirement.state}</Text> */}
+            </View>
+          ))
+        ) : (
+          <Text style={styles.textProject}>No hay requisitos no funcionales disponibles.</Text>
+        )}
+        <View style={{ height: 65 }} />
+      </Page>
+    </Document>
+  );
+}
 
 export default TemplateIEEE830;  

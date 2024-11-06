@@ -62,10 +62,20 @@ const historyVersions = () => {
         fecthVersions();
     }, [requirementID]);
 
+    // const renderDocuments = (documents: string[] | undefined) => {
+    //     if (!documents) return null;
+    //     return documents?.map((doc, index) => (
+    //         <a href={doc} key={index} target="_blank" rel="noopener noreferrer" style={{ marginRight: '10px' }}>
+    //             <i className="pi pi-file-pdf" style={{ fontSize: '1.5em', marginRight: '5px' }}></i>
+
+    //         </a>
+    //     ));
+    // };
     const renderDocuments = (documents: string[] | undefined) => {
         if (!documents) return null;
+        const backendUrl = process.env.NEXT_PUBLIC_BACKEND_URL;
         return documents?.map((doc, index) => (
-            <a href={doc} key={index} target="_blank" rel="noopener noreferrer" style={{ marginRight: '10px' }}>
+            <a href={`${backendUrl}${doc}`} key={index} target="_blank" rel="noopener noreferrer" style={{ marginRight: '10px' }}>
                 <i className="pi pi-file-pdf" style={{ fontSize: '1.5em', marginRight: '5px' }}></i>
 
             </a>
