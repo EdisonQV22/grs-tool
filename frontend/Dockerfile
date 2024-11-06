@@ -1,5 +1,5 @@
 # Etapa de construcción
-FROM node:16 AS build
+FROM node:20 AS build
 
 WORKDIR /app
 

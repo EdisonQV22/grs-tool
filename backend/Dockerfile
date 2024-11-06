@@ -1,5 +1,5 @@
 # Etapa de construcción
-FROM node:16 AS build
+FROM node:20 AS build
 
 WORKDIR /app
 
@@ -13,7 +13,7 @@ RUN npm install
 COPY . .
 
 # Exponer el puerto
-EXPOSE 5000
+EXPOSE 3334
 
 # Ejecutar la aplicación
 CMD ["npm", "run", "dev"]

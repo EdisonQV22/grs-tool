@@ -19,10 +19,6 @@ Dockerfile
 .git
 .gitignore
 
-# Ignorar el archivo .env local de desarrollo
-.env
-.env.local
-
 # Ignorar archivos temporales del sistema
 .DS_Store  # Para macOS
 Thumbs.db  # Para Windows
