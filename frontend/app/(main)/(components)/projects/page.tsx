@@ -57,13 +57,39 @@ const Projects = () => {
     const hideDialog = () => {
         setDisplayModal(false);
     }
+    interface Actor {
+        name: string;
+        description: string;
+    }
+    interface Requirement {
+        _id: string;
+        requirementID: string;
+        description: string;
+        priority: string;
+        state: string;
+        projectId: string;
+        type: string;
+        elicitationTechnique: {
+            name: string;
+            documents?: string[];
+        };
+        actors: string[];
+        qualityAttribute: {
+            name: string;
+        };
+    }
     interface Project {
         _id: string,
         nameProject: string,
         objGeneral: string,
         objSpecific: string,
         created: Date,
-        endDate: Date
+        endDate: Date,
+        actors: Actor[],
+        requirements: Requirement[],
+        perspective: string,
+        functions: string[],
+        limitations: string[],
     }
     const [showSuccessMessage, setShowSuccessMessage] = useState(false);
     const [projects, setProjects] = useState<Project[]>([]);
