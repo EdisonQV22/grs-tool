@@ -11,9 +11,6 @@ import Link from 'next/link';
 import { Divider } from 'primereact/divider';
 import { locale, addLocale } from 'primereact/api';
 import api from '../../../../api';
-import Cookies from 'js-cookie';
-import path from 'path';
-import useAuth from '../../../../utils/authContext';
 import { Toast } from 'primereact/toast';
 
 
