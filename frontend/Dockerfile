@@ -13,10 +13,11 @@ RUN npm install
 COPY . .
 
 # Generar los archivos de producción
-RUN npm run build
+#RUN npm run build
 
 # Exponer el puerto
 EXPOSE 3000
 
 # Ejecutar la aplicación
-CMD ["npm", "start"]
+#CMD ["npm", "start"]
+CMD ["npm", "run", "dev"]

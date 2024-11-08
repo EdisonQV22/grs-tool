@@ -31,8 +31,9 @@ services:
     container_name: frontend
     ports:
       - "3000:3000"
+    
     env_file:
-      - ./frontend/.env.local  # Cargar las variables de entorno
+        - ./frontend/.env.local  # Cargar las variables de entorno
     depends_on:
       - backend
     networks:
