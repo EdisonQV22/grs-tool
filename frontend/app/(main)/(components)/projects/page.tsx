@@ -1,10 +1,7 @@
 'use client';
 import React, { useState, useEffect, useMemo, useRef } from 'react';
-import { InputText } from 'primereact/inputtext';
 import { Button } from 'primereact/button';
-import { Message } from 'primereact/message';
 import api from '../../../../api';
-import { on } from 'events';
 import { getToken } from '../../../../utils/helper';
 import UserProjectsTable from './all/userProjects';
 import CreateNewProject from './newproject/createproject';
@@ -15,7 +12,6 @@ interface DropdownItem {
     code: string;
 }
 const Projects = () => {
-
     const [displayModal, setDisplayModal] = useState(false);
     const toast = useRef<Toast>(null);
     useEffect(() => {
@@ -36,10 +32,8 @@ const Projects = () => {
             setProjects(response.data);
         } catch (error) {
             console.error('Error al cargar proyectos: ', error);
-
         }
     }
-
     const handleProjectCreated = async () => {
         await loadProjects();
         setShowSuccessMessage(true);
@@ -132,7 +126,6 @@ const Projects = () => {
                                 marginTop: '-5rem',
                                 paddingBottom: '.5rem',
                             }}
-
                         >
                             <div className="flex align-items-center justify-content-center" style={{
                                 height: '1.5rem'
@@ -153,6 +146,7 @@ const Projects = () => {
                                 </div>
                             </div>
                         </Button>
+                        
                         {/* MODAL PARA CREAR NUEVO PROYECTO */}
                         <Dialog
                             visible={displayModal}
@@ -166,7 +160,6 @@ const Projects = () => {
                             contentStyle={{ overflow: 'auto' }}
                         >
                             <CreateNewProject onCancel={hideDialog} onProjectCreated={handleProjectCreated} />
-
                         </Dialog>
                     </div>
                     <div className='flex flex-wrap' style={{
@@ -184,5 +177,4 @@ const Projects = () => {
         </div>
     );
 };
-
 export default Projects;

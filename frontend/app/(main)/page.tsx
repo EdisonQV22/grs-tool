@@ -1,5 +1,6 @@
 'use client';
-import background from '../../public/background.png';
+//import background from '../../public/background.png';
+import background from '../../public/bg-landing.jpg';
 import { useRouter } from 'next/navigation';
 import React, { useEffect, useContext, useState, useRef } from 'react';
 import { Button } from 'primereact/button';
@@ -10,7 +11,6 @@ import { classNames } from 'primereact/utils';
 import Link from 'next/link';
 import api from '../../api';
 import Cookies from 'js-cookie';
-import useAuth from '../../utils/authContext';
 import { Toast } from 'primereact/toast';
 import { useSearchParams } from 'next/navigation';
 
@@ -43,12 +43,10 @@ const LoginPage = () => {
         }
         setIsLoading(true);
         try {
-
-            const response = await api.post('/auth/login', { email, password }, 
-            { withCredentials: true });
+            const response = await api.post('/auth/login', { email, password },
+                { withCredentials: true });
             console.log('Respuesta del login:', response);
             const token = response.data.token;
-            
             console.log('token:', token);
             if (token) {
                 Cookies.set('token', token, { path: '/' });
@@ -220,5 +218,4 @@ const LoginPage = () => {
         </div>
     );
 };
-
 export default LoginPage;

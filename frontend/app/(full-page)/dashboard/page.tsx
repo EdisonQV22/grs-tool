@@ -1,9 +1,7 @@
 'use client';
-import { Button } from 'primereact/button';
 import { Chart } from 'primereact/chart';
 import { Column } from 'primereact/column';
 import { DataTable } from 'primereact/datatable';
-import { Menu } from 'primereact/menu';
 import React, { useContext, useEffect, useRef, useState } from 'react';
 import Link from 'next/link';
 import { ChartData, ChartOptions } from 'chart.js';
@@ -114,7 +112,6 @@ const Dashboard = () => {
                     projectsByYear[year]++;
                 });
 
-
                 const currentYear = new Date().getFullYear();
                 const years = Array.from({ length: currentYear - Math.min(...Object.keys(projectsByYear).map(Number)) + 1 }, (_, i) => i + Math.min(...Object.keys(projectsByYear).map(Number)));
                 const data: ChartData<'line'> = {
@@ -165,7 +162,6 @@ const Dashboard = () => {
                     setLineOptions(options);
                 }
 
-
             } catch (error) {
                 console.error('Error: ', error);
             }
@@ -174,7 +170,6 @@ const Dashboard = () => {
     }, [viewBy]);
 
     //obtener proyectos y requisitos
-
     useEffect(() => {
         const fetchProjectsWithRequirements = async () => {
             try {
@@ -205,12 +200,10 @@ const Dashboard = () => {
                          }
                      });
                     const reportsCount = reportsResponse.data.length;
-
                     return { ...project, requirement: reqResponse.data.length, reports: reportsCount };
                 }));
                 console.log('Projects with requirements:', projectsWithRequirements); // Verifica los datos aquí
                 setProjects(projectsWithRequirements);
-
                 // Calcular total de requisitos y informes
                 const totalReq = projectsWithRequirements.reduce((acc, project) => acc + project.requirement, 0);
                 const totalRep = projectsWithRequirements.reduce((acc, project) => acc + project.reports, 0);

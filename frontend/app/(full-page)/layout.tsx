@@ -7,8 +7,8 @@ interface SimpleLayoutProps {
 }
 
 export const metadata: Metadata = {
-    title: 'ERS TOOL CC',
-    description: 'Herramienta para la gestión de requisitos de software'
+    title: 'GRS TOOL CC',
+    description: 'Herramienta para la gestión de requisitos de software.'
 };
 
 export default function SimpleLayout({ children }: SimpleLayoutProps) {

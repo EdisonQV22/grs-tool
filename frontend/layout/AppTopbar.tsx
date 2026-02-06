@@ -6,7 +6,6 @@ import { LayoutContext } from './context/layoutcontext';
 import api from '../api';
 import { getToken, removeToken } from '../utils/helper';
 import { useRouter } from 'next/navigation';
-import Cookies from 'js-cookie';
 interface User {
     firstName: string;
 }
@@ -49,7 +48,6 @@ const AppTopbar = forwardRef<AppTopbarRef>((props, ref) => {
         fecthUserData();
     }, []);
 
-
     const handleLogout = async () => {
         try {
             const token = getToken();
@@ -60,16 +58,15 @@ const AppTopbar = forwardRef<AppTopbarRef>((props, ref) => {
             });
             removeToken();
             window.location.href = '/';
-            //router.push('/');
+            //router.push('/'); 
         } catch (error) {
             console.error('Login error:', error);
         }
     };
     return (
         <div className="layout-topbar">
-            <Link href="https://computacion.unl.edu.ec/" target="_blank">
+            {/* <Link href="https://computacion.unl.edu.ec/" target="_blank">
                 <img className='shadow-6' src={`/layout/images/logo-cc-v2.png`} width="50rem" height='50rem' alt="logo-cis" style={{
-
                     backgroundColor: 'var(--surface-0)',
                     borderRadius: '50%',
                 }} />
@@ -78,9 +75,8 @@ const AppTopbar = forwardRef<AppTopbarRef>((props, ref) => {
                 <img className='' src={`/layout/images/logo-unl-white.png`} width="auto" height='45rem' alt="logo-cis" style={{
                     paddingLeft: '1rem',
                     opacity: '0.85',
-
                 }} />
-            </Link>
+            </Link> */}
             <Link href="/" className="layout-topbar-logo" style={{
                 alignItems: 'center',
                 position: 'relative',
@@ -88,15 +84,13 @@ const AppTopbar = forwardRef<AppTopbarRef>((props, ref) => {
                 justifyContent: 'center', // Centrar horizontalmente
                 alignContent: 'center', // Centrar verticalmente
                 margin: '20%'
-
             }}>
                 <img src={`/layout/images/logo2-grs-${layoutConfig.colorScheme !== 'light' ? 'white' : 'white'}.svg`} width="50px" height={'35px'} alt="logo" />
                 <span
                     style={{
                         color: 'white',
                         fontSize: '1.25rem',
-
-                    }}>ERS TOOL CC</span>
+                    }}>GRS TOOL</span>
             </Link>
             <button ref={topbarmenubuttonRef} type="button" className="p-link layout-topbar-menu-button layout-topbar-button" onClick={showProfileSidebar}>
                 <i className="pi pi-ellipsis-v" />
@@ -111,10 +105,8 @@ const AppTopbar = forwardRef<AppTopbarRef>((props, ref) => {
                         marginLeft: '-10rem',
                         border:'none',
                         backgroundColor:'transparent'
-
                     }}>
                     <i className="pi pi-user" style={{
-
                         marginTop: '-1rem',
                     }}
                     ></i>
